@@ -19,23 +19,27 @@
 <div class="card">
   <div class="sec">Registro de frequência <i id="chipAta">Ata —</i></div>
   <div class="grid">
-    <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
-    <div class="f"><label>Telefone / WhatsApp</label><input id="telefone" disabled placeholder="Automático"></div>
+    <div class="trio">
+      <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
+      <div class="f"><label>Telefone / WhatsApp</label><input id="telefone" disabled placeholder="Automático"></div>
+      <div class="f"><label>Código do WhatsApp</label><input id="codigo" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------"></div>
+    </div>
+    <div class="f full"><button id="btnZap" onclick="enviarCodigo()" disabled>Enviar código no zap</button></div>
     <div class="f full"><label>Nome</label><input id="nome" disabled placeholder="Vem pela matrícula"></div>
     <div class="f"><label>Congregação</label><input id="congregacao" disabled placeholder="Automático"></div>
     <div class="f"><label>Tipo de reunião</label><input id="tipo" disabled placeholder="Automático"></div>
     <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled placeholder="Automático"></div>
     <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled placeholder="Automático"></div>
-    <div class="f"><label>Nº da ata</label><input id="numAta" disabled placeholder="Automático"></div>
-    <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
-   <div class="trio">
+    <div class="trio">
+      <div class="f"><label>Nº da ata</label><input id="numAta" disabled placeholder="Automático"></div>
+      <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
+      <div class="f"><label>Tempo / horas</label><input id="tempo" disabled value="--:--"></div>
+    </div>
+    <div class="trio">
       <div class="f"><label>Mês</label><input id="mes" disabled></div>
       <div class="f"><label>Ano</label><input id="ano" disabled></div>
       <div class="f"><label>Início da reunião</label><input id="inicio" disabled></div>
     </div>
-    <div class="f"><label>Tempo / horas</label><input id="tempo" disabled value="--:--"></div>
-    <div class="f"><label>Código do WhatsApp</label><input id="codigo" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------"></div>
-    <div class="f full"><button id="btnZap" onclick="enviarCodigo()" disabled>Enviar código no zap</button></div>
     <div class="f full"><label>Justificativa</label><input id="justificativa" placeholder="Só se precisar"></div>
     <div class="f full"><label>Observações</label><textarea id="obs" rows="2" placeholder="Obs"></textarea></div>
     <div class="f full"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
