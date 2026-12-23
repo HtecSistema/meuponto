@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCorF - Frequência</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frq.css">
+</head>
+<body>
+<div id="toast"></div>
+
+<div class="top">
+  <b>SCorF</b><span>Sistema de Controle, Relatório e Frequência</span>
+  <div class="relogio" id="relogio">--:--:--</div>
+  <div class="data" id="dataHoje"></div>
+</div>
+
+<div class="card">
+  <div class="sec">REGISTRO DE FREQUÊNCIA <i id="chipAta">Ata —</i></div>
+  <div class="grid">
+    <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
+    <div class="f"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
+    <div class="f full"><label>Nome</label><input id="nome" disabled placeholder="Vem pela matrícula"></div>
+    <div class="f"><label>Congregação</label><input id="congregacao" disabled placeholder="Automático"></div>
+    <div class="f"><label>Tipo de reunião</label><input id="tipo" disabled placeholder="Automático"></div>
+    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled placeholder="Automático"></div>
+    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled placeholder="Automático"></div>
+    <div class="f"><label>Nº da ata</label><input id="numAta" disabled placeholder="Automático"></div>
+    <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
+    <div class="f"><label>Mês</label><input id="mes" disabled></div>
+    <div class="f"><label>Ano</label><input id="ano" disabled></div>
+    <div class="f"><label>Início da reunião</label><input id="inicio" disabled></div>
+    <div class="f"><label>Tempo / Horas</label><input id="tempo" disabled value="--:--"></div>
+    <div class="f full"><label>Justificativa</label><input id="justificativa" placeholder="Só se precisar"></div>
+    <div class="f full"><label>Observações</label><textarea id="obs" rows="2" placeholder="Obs"></textarea></div>
+  </div>
+
+  <div class="ponto">
+    <button class="entrada" id="btnEntrada" onclick="registrar('entrada')">ENTRADA<small id="horaEntrada">toque para registrar</small></button>
+    <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>SAÍDA<small id="horaSaida">aguardando entrada</small></button>
+  </div>
+  <div class="status" id="status">Buscando a ata de hoje...</div>
+</div>
+
+<div class="card">
+  <div class="sec">REGISTROS DE HOJE <i id="qTotal">0</i></div>
+  <div id="lista"></div>
+</div>
+
+<div class="foot">SCorF - Sistema de Controle, Relatório e Frequência</div>
+
+<script src="frq.js"></script>
+</body>
+</html>

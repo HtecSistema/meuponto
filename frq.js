@@ -1,0 +1,110 @@
+const $=id=>document.getElementById(id);
+const URL_SCRIPT='https://script.google.com/macros/s/AKfycbx1LmuCxotQM3ePfHKDHm60fByhm5CZi3-7d8qyJAV1Xysvj8KCNxeKpBSHAXoTPHLzVA/exec';
+const URL_CADASTRO='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
+let registros=JSON.parse(localStorage.getItem('scorfFrequencia')||'[]'),aberto=null,pessoa=null,ata={},cadastro=[];
+
+fetch(URL_CADASTRO).then(r=>r.json()).then(d=>{cadastro=d}).catch(e=>{$('status').textContent='⚠️ Erro ao baixar cadastro: '+e.message});
+
+function relogio(){const d=new Date();$('relogio').textContent=d.toLocaleTimeString('pt-BR');$('dataHoje').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}
+setInterval(relogio,1000);relogio();
+
+function partesData(s){
+  s=String(s||'').trim();
+  let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m)return{dia:m[1],mes:m[2],ano:m[3],texto:m[1]+'/'+m[2]+'/'+m[3]};
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return{dia:m[3],mes:m[2],ano:m[1],texto:m[3]+'/'+m[2]+'/'+m[1]};
+  return{dia:'',mes:'',ano:'',texto:s};
+}
+
+async function carregarAta(dataAlvo){
+  const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  $('status').textContent='Buscando ata...';
+  try{
+    const r=await fetch(URL_SCRIPT+'?action=listar');
+    const texto=await r.text();
+    let lista;
+    try{lista=JSON.parse(texto)}
+    catch(e){$('status').textContent='⚠️ O script não devolveu JSON: '+texto.slice(0, 140);return}
+    if(!Array.isArray(lista)){$('status').textContent='⚠️ Resposta inesperada: '+texto.slice(0, 140);return}
+    const validas=lista.filter(a=>a&&String(a.numAta||'').trim()!=='');
+    const achadas=dataAlvo?validas.filter(a=>partesData(a.dataAta).texto===dataAlvo):validas;
+    ata=achadas[achadas.length-1]||{};
+    if(!ata.numAta){$('status').textContent='⚠️ Nenhuma ata em '+(dataAlvo||'nenhuma data')+'. Total na planilha: '+validas.length;return}
+    const p=partesData(ata.dataAta);
+    $('numAta').value=ata.numAta;
+    $('data').value=p.texto;
+    $('mes').value=meses[parseInt(p.mes,10)-1]||'';
+    $('ano').value=p.ano;
+    $('tipo').value=ata.tipo||'';
+    $('inicio').value=ata.horaIni||'';
+    $('usuario').value=ata.usuario||'';
+    $('chipAta').textContent='Ata '+ata.numAta;
+    $('status').textContent='Ata carregada ('+p.texto+'). Digite a matrícula.';
+  }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
+}
+carregarAta();
+
+$('data').addEventListener('change',()=>{
+  const p=partesData($('data').value.trim());
+  if(p.texto)carregarAta(p.texto);
+});
+
+function buscarMatricula(){
+  const achado=cadastro.find(p=>p.matricula===Number($('mat').value));
+  pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
+  $('nome').value=pessoa?pessoa.nome:'';
+  $('congregacao').value=pessoa?pessoa.congregacao:'';
+  $('funcaoEclesiastica').value=pessoa?pessoa.funcaoEclesiastica:'';
+  $('funcaoCongregacao').value=pessoa?pessoa.funcaoCongregacao:'';
+  if(pessoa)$('status').textContent='Olá, '+pessoa.nome.split(' ')[0]+'. Pode registrar a entrada.';
+  else if($('mat').value.length===5)$('status').textContent='Matrícula '+$('mat').value+' não encontrada';
+}
+function completarMatricula(){
+  const v=$('mat').value.replace(/\D/g,'').slice(0, 5);
+  $('mat').value=v?v.padStart(5,'0'):'';
+  buscarMatricula();
+}
+$('mat').addEventListener('input',()=>{
+  $('mat').value=$('mat').value.replace(/\D/g,'').slice(0, 5);
+  if($('mat').value.length===5)buscarMatricula();
+  else{pessoa=null;$('nome').value='';$('congregacao').value='';$('funcaoEclesiastica').value='';$('funcaoCongregacao').value=''}
+});
+$('mat').addEventListener('blur',completarMatricula);
+$('mat').addEventListener('keydown',e=>{if(e.key==='Enter'){completarMatricula();$('mat').blur()}});
+
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('mostra');setTimeout(()=>$('toast').classList.remove('mostra'),3200)}
+const hora=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+function registrar(tipo){
+  completarMatricula();
+  if(!ata.numAta){toast('⚠️ Sem ata carregada, não dá pra registrar');return}
+  if(!pessoa){toast('⚠️ Matrícula não encontrada');$('mat').focus();return}
+  const d=new Date();
+  if(tipo==='entrada'){
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0, 10), justificativa:'', obs:''};
+    registros.unshift(aberto);
+    $('horaEntrada').textContent='registrada às '+hora(d);$('horaSaida').textContent='toque ao sair';
+    $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('mat').disabled=true;
+    $('status').textContent='✅ '+pessoa.nome+' presente desde '+hora(d);
+    toast('✅ Entrada registrada!');
+  }else{
+    aberto.saida=d.toISOString();
+    const min=Math.round((d-new Date(aberto.entrada))/60000);
+    aberto.tempo=String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+    aberto.horas=(min/60).toFixed(2).replace('.',',');
+    aberto.justificativa=$('justificativa').value;aberto.obs=$('obs').value;
+    $('tempo').value=aberto.tempo+' ('+aberto.horas+'h)';
+    $('horaSaida').textContent='registrada às '+hora(d);
+    $('btnEntrada').disabled=false;$('btnSaida').disabled=true;$('mat').disabled=false;
+    $('status').textContent='Saída registrada. Tempo total: '+aberto.tempo;
+    toast('👋 Saída registrada • '+aberto.tempo);aberto=null;
+  }
+  localStorage.setItem('scorfFrequencia',JSON.stringify(registros));listar();
+}
+function listar(){
+  const hoje=new Date().toISOString().slice(0, 10),dia=registros.filter(r=>r.data===hoje);
+  $('qTotal').textContent=dia.length+(dia.length===1?' registro':' registros');
+  $('lista').innerHTML=dia.length?dia.map(r=>`<div class="item"><div><b>${r.nome}</b><span>Mat: ${r.mat} • ${r.congregacao} • ${r.tipo}</span><span>Entrada: ${hora(new Date(r.entrada))} • Saída: ${r.saida?hora(new Date(r.saida)):'--:--'} • Tempo: ${r.tempo||'--:--'}</span></div><div class="tag ${r.saida?'':'aberto'}">${r.saida?'CONCLUÍDO':'PRESENTE'}</div></div>`).join(''):'<div class="vazio">Ninguém registrou ainda hoje.</div>';
+}
+listar();
