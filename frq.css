@@ -63,11 +63,11 @@ input:disabled{background:#edf4ee;color:var(--verde);font-weight:800;border-styl
 .grid>.f:nth-child(7){order:9}
 .grid>.trio:nth-child(8)>.f:nth-child(1){order:10}
 .grid>.trio:nth-child(8)>.f:nth-child(2){order:11}
-.grid>.f:nth-child(12){order:12;grid-column:span 1}
-.grid>.trio:nth-child(8)>.f:nth-child(3){order:13}
-.grid>.trio:nth-child(9)>.f:nth-child(1){order:14}
-.grid>.trio:nth-child(9)>.f:nth-child(2){order:15}
-.grid>.trio:nth-child(9)>.f:nth-child(3){order:16;grid-column:span 2}
-.grid>.f:nth-child(10){order:17}
-.grid>.f:nth-child(11){order:18}
+.grid>.trio:nth-child(9)>.f:nth-child(1){order:12}
+.grid>.trio:nth-child(9)>.f:nth-child(2){order:13}
+.grid>.trio:nth-child(9)>.f:nth-child(3){order:14;grid-column:span 1}
+.grid>.trio:nth-child(8)>.f:nth-child(3){order:15}
+.grid>.f:nth-child(10){order:16}
+.grid>.f:nth-child(11){order:17}
+.grid>.f:nth-child(12){order:18;grid-column:span 2}
 }
