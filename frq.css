@@ -71,3 +71,17 @@ input:disabled{background:#edf4ee;color:var(--verde);font-weight:800;border-styl
 .grid>.f:nth-child(11){order:17}
 .grid>.f:nth-child(12){order:18;grid-column:span 2}
 }
+
+
+/* topo suave, sem SCorF */
+.top b, .top span { display:none; }
+.top{
+  background:linear-gradient(140deg,#e3f2e8,#c4e3d2 55%,#a9d2be);
+  color:#17352d;
+  padding:22px 18px 20px;
+  box-shadow:0 12px 30px rgba(47,125,103,.14);
+}
+.top:before{background:radial-gradient(circle,rgba(255,255,255,.55),transparent 65%)}
+.top:after{border-color:rgba(23,53,45,.12)}
+.relogio{font-size:48px;color:#17352d;text-shadow:none;margin-top:6px}
+.data{color:#3d5c4f;opacity:1}
