@@ -394,13 +394,6 @@ $('obs').addEventListener('change',()=>{
   if(aberto&&$('justificativa').value==='Outros Motivos'&&$('obs').value.trim())fecharPorJustificativa();
 });
 
-let campoFim=$('inicio').closest('.f').cloneNode(true);
-campoFim.querySelector('label').textContent='Fim';
-let inputFim=campoFim.querySelector('input');
-inputFim.id='horaFim';inputFim.readOnly=true;inputFim.value=ata.horaFim||'';
-$('inicio').closest('.f').after(campoFim);
-$('inicio').closest('.trio').classList.add('quarteto');
-
 function minutosAgora(){const d=new Date();return d.getHours()*60+d.getMinutes()}
 function minutosDe(h){const p=String(h||'').split(':');return p.length<2?null:Number(p[0])*60+Number(p[1])}
 function fimDateTime(){const p=partesData(ata.dataAta);const f=minutosDe(ata.horaFim);if(!p.ano||f===null)return null;return new Date(+p.ano,+p.mes-1,+p.dia,Math.floor(f/60),f%60)}
