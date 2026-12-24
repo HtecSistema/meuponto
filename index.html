@@ -15,33 +15,44 @@
   <div class="relogio" id="relogio">--:--:--</div>
   <div class="data" id="dataHoje"></div>
 </div>
-<div class="card">
+
+<div class="card fixa">
   <div class="sec">Registro de frequência <i id="chipAta">Ata —</i></div>
-  <div class="status" id="status">Buscando a ata de hoje...</div>
   <div class="grid">
-    <div class="trio">
+    <div class="trio quarteto">
       <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
-      <div class="f"><label>WhatsApp</label><input id="telefone" disabled placeholder=""></div>
-      <div class="f"><label>Código</label><input id="codigo" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------"></div>
+      <div class="f"><label>WhatsApp</label><input id="telefone" disabled placeholder="Automático"></div>
+      <div class="f"><label>Nº da ata</label><input id="numAta" disabled placeholder="Automático" style="font-size:12px"></div>
+      <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
     </div>
-    <div class="f full"><button id="btnZap" onclick="enviarCodigo()" disabled>Enviar código no zap</button></div>
+  </div>
+  <div class="ponto">
+    <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada"></small></button>
+    <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida"></small></button>
+  </div>
+  <div class="status" id="status">Buscando a ata de hoje...</div>
+  <input id="codigo" type="hidden">
+  <button id="btnZap" onclick="enviarCodigo()" disabled style="display:none">Enviar código no zap</button>
+</div>
+
+<div class="card">
+  <div class="grid">
     <div class="f full"><label>Nome</label><input id="nome" disabled></div>
     <div class="f"><label>Congregação</label><input id="congregacao" disabled></div>
-    <div class="f"><label>Tipo de Reunião</label><input id="tipo" disabled></div>
-    <div class="f"><label>Função Eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
-    <div class="f"><label>Função Congregação</label><input id="funcaoCongregacao" disabled></div>
-
-    <div class="trio">
-      <div class="f"><label>Nº da ata</label><input id="numAta" disabled placeholder="Automático"></div>
-      <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
-      <div class="f"><label>TempoH</label><input id="tempo" disabled value="--:--"></div>
-    </div>
+    <div class="f"><label>Tipo de reunião</label><input id="tipo" disabled></div>
+    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
+    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
+    <div class="f full"><label>TempoH</label><input id="tempo" disabled value="--:--"></div>
     <div class="trio">
       <div class="f"><label>Mês</label><input id="mes" disabled></div>
       <div class="f"><label>Ano</label><input id="ano" disabled></div>
       <div class="f"><label>Início</label><input id="inicio" disabled></div>
     </div>
+  </div>
+</div>
 
+<div class="card">
+  <div class="grid">
     <div class="f full"><label>Justificativa</label>
       <select id="justificativa">
         <option value="">Selecione (só se precisar)</option>
@@ -52,25 +63,14 @@
       </select>
     </div>
     <div class="f full"><label>Observações</label><textarea id="obs" rows="2" placeholder="Obs"></textarea></div>
-    <div class="f full"><label>Usuário</label><input id="usuario" disabled placeholder="usuario"></div>
+    <div class="f full"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
   </div>
-
-  <div class="ponto">
-    <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada">aguardando código</small></button>
-    <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida">aguardando entrada</small></button>
-  </div>
-  <label style="display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:800;color:#61766a;cursor:pointer;font-size:14px"><input type="checkbox" id="chkCodigoHTML" style="width:20px;height:20px;min-height:0;flex:none;accent-color:#2f7d67" onclick="USAR_CODIGO=this.checked;areaCodigo.style.display=this.checked?'block':'none';document.getElementById('codigo').disabled=!this.checked;if(pessoa)buscarMatricula()"> Usar código no Zap</label>
 </div>
-
 <div class="card">
   <div class="sec">Registros de hoje <i id="qTotal">0</i></div>
   <div id="lista"></div>
 </div>
-
 <div class="foot">SCorF - Sistema de Controle, Relatório e Frequência</div>
-
 <script src="frq.js"></script>
-
-
 </body>
 </html>
