@@ -40,6 +40,7 @@ async function carregarAta(dataAlvo){
     $('ano').value=p.ano;
     $('tipo').value=ata.tipo||'';
     $('inicio').value=ata.horaIni||'';
+    if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
     $('usuario').value=ata.usuario||'';
     $('chipAta').textContent='Ata '+ata.numAta;
     $('status').textContent='Ata carregada ('+p.texto+'). Digite a matrícula.';
@@ -54,6 +55,8 @@ $('data').addEventListener('change',()=>{
 
 function buscarMatricula(){
   $('status').classList.remove('piscando');
+  const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
+  const bf=document.getElementById('btnLiberarFim');if(bf)bf.style.display='none';
   const achado=cadastro.find(p=>p.matricula===Number($('mat').value));
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
@@ -117,7 +120,6 @@ $('codigo').addEventListener('input',()=>{
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('mostra');setTimeout(()=>$('toast').classList.remove('mostra'),3200)}
 const hora=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 
-
 function pendentes(){try{return JSON.parse(localStorage.getItem('scorfPendentes')||'[]')}catch(e){return[]}}
 function guardarPendentes(f){localStorage.setItem('scorfPendentes',JSON.stringify(f))}
 
@@ -159,19 +161,30 @@ async function verificarFrequencia(){
   try{
     const r=await fetch(URL_SCRIPT+'?action=frequencia&numAta='+encodeURIComponent(ata.numAta)+'&mat='+mat);
     const reg=await r.json();
-    if(!reg||mat!==$('mat').value)return;
+    if(mat!==$('mat').value)return;
+    if(!reg){$('justificativa').value='';$('obs').value='';$('tempo').value='';return}
     if(reg.saida){
       $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('btnZap').disabled=true;
       $('horaEntrada').textContent='registrada às '+reg.entrada;
       $('horaSaida').textContent='registrada às '+reg.saida;
       $('tempo').value=reg.tempo;
-      $('status').textContent='⚠️ '+reg.nome+' já fez entrada e saída nesta ata.';
-      $('status').classList.add('piscando');
+      $('justificativa').value=reg.justificativa||'';
+      $('obs').value=reg.obs||'';
+      if(reg.justificativa){
+        $('status').textContent='📋 '+reg.nome+' fechou por justificativa ('+reg.justificativa+'). Desistiu? Pede o aval do adm.';
+        $('status').classList.remove('piscando');
+        document.getElementById('btnAlterar').style.display='block';
+      }else{
+        $('status').textContent='⚠️ '+reg.nome+' já fez entrada e saída nesta ata.';
+        $('status').classList.add('piscando');
+      }
       return;
     }
     if(reg.entrada){
+      $('justificativa').value='';$('obs').value='';$('tempo').value='';
       const [h,m]=reg.entrada.split(':').map(Number);
       const d=new Date();d.setHours(h,m,0,0);
+
       aberto={mat,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10),justificativa:'',obs:''};
       $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('btnZap').disabled=true;$('codigo').disabled=true;
       $('horaEntrada').textContent='registrada às '+reg.entrada;
@@ -181,14 +194,50 @@ async function verificarFrequencia(){
   }catch(e){}
 }
 
-function registrar(tipo){
+async function registrar(tipo){
   if(tipo==='entrada')completarMatricula();
   if(!ata.numAta){toast('⚠️ Sem ata carregada, não dá pra registrar');return}
   if(!pessoa){toast('⚠️ Matrícula não encontrada');$('mat').focus();return}
+  if($('justificativa').value==='Outros Motivos'&&!$('obs').value.trim()){
+    toast('⚠️ Outros Motivos: Por gentileza, justifique em Observações');
+    $('status').textContent='⚠️ Outros Motivos precisa de justificativa em Observações.';
+    $('obs').focus();return;
+  }
   if(USAR_CODIGO&&tipo==='entrada'&&$('codigo').value!==codigoGerado){toast('⚠️ Código não confirmado');return}
+  if(tipo==='entrada'&&passouFim()){
+    let liberado=false;
+    try{
+      const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'pedirLiberacao',numAta:ata.numAta,mat:$('mat').value,nome:pessoa.nome})});
+      const d=await r.json();
+      liberado=!!d.liberado;
+    }catch(e){}
+    if(!liberado){
+      $('status').textContent='⚠️ A reunião já finalizou às '+ata.horaFim+'. Pedido de liberação enviado ao administrador.';
+      toast('⚠️ Reunião já finalizou. Pedido enviado ao adm');
+      return;
+    }
+    const agora=new Date();
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:'',obs:''};
+    registros.unshift(aberto);
+    $('horaEntrada').textContent='registrada às '+hora(agora);
+    $('horaSaida').textContent='registrada às '+hora(agora);
+    $('tempo').value='00:00 (0,00h)';
+    $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('mat').disabled=false;
+    $('status').textContent='✅ Liberado pelo administrador. Entrada e saída registradas às '+hora(agora)+'.';
+    toast('✅ Frequência registrada com liberação do adm');
+    salvarNaPlanilha();aberto=null;listar();
+    return;
+  }
+  if(tipo==='saida'&&antesFim()&&!/\bsa[ií]da\b/i.test($('obs').value)){
+    $('status').textContent='⚠️ A reunião ainda não terminou, termina às '+ata.horaFim+'. Pra sair antes, escreva o motivo em Observações usando a palavra saída. Ex: Saída antecipada: ...';
+    toast('⚠️ Reunião não terminou');
+    $('obs').focus();return;
+  }
   const d=new Date();
   if(tipo==='entrada'){
-    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0, 10), justificativa:'', obs:''};
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10), justificativa:'', obs:''};
+    if($('justificativa').value){fecharPorJustificativa();return}
     registros.unshift(aberto);
     $('horaEntrada').textContent='registrada às '+hora(d);$('horaSaida').textContent='toque ao sair';
     $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('mat').disabled=true;$('btnZap').disabled=true;$('codigo').disabled=true;
@@ -209,9 +258,147 @@ function registrar(tipo){
   }
   listar();
 }
+
 function listar(){
   const hoje=new Date().toISOString().slice(0, 10),dia=registros.filter(r=>r.data===hoje);
   $('qTotal').textContent=dia.length+(dia.length===1?' registro':' registros');
   $('lista').innerHTML=dia.length?dia.map(r=>`<div class="item"><div><b>${r.nome}</b><span>Mat: ${r.mat} • ${r.congregacao} • ${r.tipo}</span><span>Entrada: ${hora(new Date(r.entrada))} • Saída: ${r.saida?hora(new Date(r.saida)):'--:--'} • Tempo: ${r.tempo||'--:--'}</span></div><div class="tag ${r.saida?'':'aberto'}">${r.saida?'CONCLUÍDO':'PRESENTE'}</div></div>`).join(''):'<div class="vazio">Ninguém registrou ainda hoje.</div>';
 }
 listar();
+
+let btnAlterar=document.createElement('button');
+btnAlterar.type='button';btnAlterar.id='btnAlterar';
+btnAlterar.textContent='🔓 Alterar frequência (aval do adm)';
+btnAlterar.style.cssText='display:none;width:100%;margin-top:10px;background:#DC2626;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:800;cursor:pointer';
+$('btnSaida').after(btnAlterar);
+
+let modalAdm=document.createElement('div');
+modalAdm.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10002;align-items:center;justify-content:center;padding:20px';
+modalAdm.innerHTML=`<div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center">
+<div style="font-size:16px;font-weight:800;color:#DC2626;margin-bottom:12px">🔒 Senha do Administrador</div>
+<input type="password" id="senhaAdm" placeholder="Digite a senha do adm" autocomplete="off" style="text-align:center;width:100%;padding:12px;box-sizing:border-box">
+<div id="erroSenhaAdm" style="display:none;color:#DC2626;font-weight:700;font-size:13px;margin-top:10px">Senha incorreta</div>
+<div style="display:flex;gap:10px;margin-top:20px">
+<button type="button" id="btnCancelarAdm" style="flex:1;background:#E5E7EB;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Cancelar</button>
+<button type="button" id="btnConfirmarAdm" style="flex:1;background:#DC2626;color:#fff;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Confirmar</button>
+</div></div>`;
+document.body.appendChild(modalAdm);
+
+btnAlterar.onclick=()=>{
+  $('senhaAdm').value='';$('erroSenhaAdm').style.display='none';
+  modalAdm.style.display='flex';
+  setTimeout(()=>$('senhaAdm').focus(),100);
+};
+$('btnCancelarAdm').onclick=()=>modalAdm.style.display='none';
+$('senhaAdm').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnConfirmarAdm').click()});
+$('btnConfirmarAdm').onclick=async()=>{
+  const senha=$('senhaAdm').value.trim();
+  if(!senha)return;
+  const btn=$('btnConfirmarAdm');btn.disabled=true;btn.textContent='⏳ Conferindo...';
+  try{
+    const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'liberarFrequencia',numAta:ata.numAta,mat:$('mat').value,senha})});
+    const d=await r.json();
+    if(!d.ok)throw new Error(d.erro||'erro');
+    modalAdm.style.display='none';btnAlterar.style.display='none';
+    const agora=new Date();
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:'',tempo:'',horas:'',data:agora.toISOString().slice(0,10),justificativa:'',obs:''};
+    $('justificativa').value='';$('obs').value='';$('tempo').value='';
+    $('horaEntrada').textContent='registrada às '+d.entrada;
+    $('horaSaida').textContent='toque ao sair';
+    $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('mat').disabled=true;
+    $('status').classList.remove('piscando');
+    $('status').textContent='✅ Aval de '+(d.nomeAdm||'adm')+'. Frequência reaberta, entrada às '+d.entrada+'.';
+    toast('✅ Frequência liberada pelo adm');
+    listar();
+  }catch(e){
+    $('erroSenhaAdm').textContent=e.message;$('erroSenhaAdm').style.display='block';
+    $('senhaAdm').value='';$('senhaAdm').focus();
+  }
+  btn.disabled=false;btn.textContent='Confirmar';
+};
+
+function fecharPorJustificativa(){
+  const d=new Date();
+  aberto.entrada=d.toISOString();aberto.saida=d.toISOString();
+  aberto.tempo='00:00';aberto.horas='0,00';
+  aberto.justificativa=$('justificativa').value;aberto.obs=$('obs').value;
+  if(!registros.includes(aberto))registros.unshift(aberto);
+  $('horaEntrada').textContent='registrada às '+hora(d);
+  $('horaSaida').textContent='registrada às '+hora(d);
+  $('tempo').value='00:00 (0,00h)';
+  $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('mat').disabled=false;
+  btnAlterar.style.display='block';
+  $('status').textContent='📋 Frequência fechada por justificativa: '+aberto.justificativa+' às '+hora(d)+'.';
+  toast('📋 Justificativa registrada');
+  salvarNaPlanilha();aberto=null;listar();
+}
+$('justificativa').addEventListener('change',()=>{
+  if(!aberto||!$('justificativa').value)return;
+  if($('justificativa').value==='Outros Motivos'&&!$('obs').value.trim()){
+    toast('⚠️ Outros Motivos: justifique em Observações');$('obs').focus();return;
+  }
+  fecharPorJustificativa();
+});
+$('obs').addEventListener('change',()=>{
+  if(aberto&&$('justificativa').value==='Outros Motivos'&&$('obs').value.trim())fecharPorJustificativa();
+});
+
+let campoFim=$('inicio').closest('.f').cloneNode(true);
+campoFim.querySelector('label').textContent='Fim';
+let inputFim=campoFim.querySelector('input');
+inputFim.id='horaFim';inputFim.readOnly=true;inputFim.value=ata.horaFim||'';
+$('inicio').closest('.f').after(campoFim);
+$('inicio').closest('.trio').classList.add('quarteto');
+
+function minutosAgora(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function minutosDe(h){const p=String(h||'').split(':');return p.length<2?null:Number(p[0])*60+Number(p[1])}
+function fimDateTime(){const p=partesData(ata.dataAta);const f=minutosDe(ata.horaFim);if(!p.ano||f===null)return null;return new Date(+p.ano,+p.mes-1,+p.dia,Math.floor(f/60),f%60)}
+function passouFim(){const f=fimDateTime();return f!==null&&new Date()>f}
+function antesFim(){const f=fimDateTime();return f!==null&&new Date()<f}
+
+let btnLiberarFim=document.createElement('button');
+btnLiberarFim.type='button';btnLiberarFim.id='btnLiberarFim';
+btnLiberarFim.textContent='🔓 Liberar registro (adm)';
+btnLiberarFim.style.cssText='display:none;width:100%;margin-top:10px;background:#DC2626;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:800;cursor:pointer';
+btnAlterar.after(btnLiberarFim);
+
+let modalFim=modalAdm.cloneNode(true);
+modalFim.querySelector('input').id='senhaAdmFim';
+modalFim.querySelectorAll('div')[2].id='erroSenhaAdmFim';
+let botoesFim=modalFim.querySelectorAll('button');
+botoesFim[0].id='btnCancelarAdmFim';botoesFim[1].id='btnConfirmarAdmFim';
+document.body.appendChild(modalFim);
+
+btnLiberarFim.onclick=()=>{
+  $('senhaAdmFim').value='';$('erroSenhaAdmFim').style.display='none';
+  modalFim.style.display='flex';
+  setTimeout(()=>$('senhaAdmFim').focus(),100);
+};
+$('btnCancelarAdmFim').onclick=()=>modalFim.style.display='none';
+$('senhaAdmFim').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnConfirmarAdmFim').click()});
+$('btnConfirmarAdmFim').onclick=async()=>{
+  const senha=$('senhaAdmFim').value.trim();
+  if(!senha)return;
+  const btn=$('btnConfirmarAdmFim');btn.disabled=true;btn.textContent='⏳ Conferindo...';
+  const agora=new Date();
+  try{
+    const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'registrarAposFinal',senha,mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:$('justificativa').value,obs:$('obs').value})});
+    const d=await r.json();
+    if(!d.ok)throw new Error(d.erro||'erro');
+    modalFim.style.display='none';btnLiberarFim.style.display='none';
+    registros.unshift({mat:$('mat').value,...pessoa,tipo:ata.tipo,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',data:agora.toISOString().slice(0,10)});
+    $('horaEntrada').textContent='registrada às '+hora(agora);
+    $('horaSaida').textContent='registrada às '+hora(agora);
+    $('tempo').value='00:00 (0,00h)';
+    $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('mat').disabled=false;
+    $('status').textContent='✅ Liberado pelo adm '+(d.nomeAdm||'')+'. Entrada e saída registradas às '+hora(agora)+'.';
+    toast('✅ Frequência registrada com aval do adm');
+    listar();
+  }catch(e){
+    $('erroSenhaAdmFim').textContent=e.message;$('erroSenhaAdmFim').style.display='block';
+    $('senhaAdmFim').value='';$('senhaAdmFim').focus();
+  }
+  btn.disabled=false;btn.textContent='Confirmar';
+};
