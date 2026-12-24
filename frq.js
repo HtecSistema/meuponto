@@ -6,6 +6,48 @@ const USAR_CODIGO=false;
 localStorage.removeItem('scorfFrequencia');
 
 fetch(URL_CADASTRO).then(r=>r.json()).then(d=>{cadastro=d}).catch(e=>{$('status').textContent='⚠️ Erro ao baixar cadastro: '+e.message});
+const semAcento=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let listaNome=document.createElement('div');
+listaNome.style.cssText='display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1.5px solid var(--linha);border-radius:15px;box-shadow:0 14px 30px rgba(23,53,45,.18);overflow:hidden;z-index:60;max-height:280px;overflow-y:auto';
+$('nome').closest('.f').style.position='relative';
+$('nome').closest('.f').appendChild(listaNome);
+function esconderListaNome(){listaNome.style.display='none';listaNome.innerHTML=''}
+function selecionarCadastro(p){
+  esconderListaNome();
+  $('mat').value=String(p.matricula).padStart(5,'0');
+  buscarMatricula();
+}
+$('nome').addEventListener('input',()=>{
+  const q=semAcento($('nome').value.trim());
+  if(q.length<2){esconderListaNome();return}
+  const achados=cadastro.filter(p=>semAcento(p.nome).includes(q)).slice(0,8);
+  if(!achados.length){
+    listaNome.innerHTML='<div style="padding:13px;color:#61766a;font-size:14px">Nenhum nome encontrado</div>';
+    listaNome.style.display='block';return;
+  }
+  listaNome.innerHTML='';
+  achados.forEach(p=>{
+    let item=document.createElement('div');
+    item.style.cssText='padding:11px 13px;cursor:pointer;border-bottom:1px solid #eef3ef';
+    item.innerHTML='<b style="color:#17352d;font-size:15px">'+p.nome+'</b><span style="display:block;font-size:12px;color:#61766a;margin-top:2px">Mat: '+String(p.matricula).padStart(5,'0')+' • '+(p.congregacao||'')+'</span>';
+    item.addEventListener('mousedown',e=>{e.preventDefault();selecionarCadastro(p)});
+    listaNome.appendChild(item);
+  });
+  listaNome.style.display='block';
+});
+$('nome').addEventListener('blur',()=>{
+  setTimeout(()=>{
+    esconderListaNome();
+    if(!$('nome').disabled&&!pessoa){
+      const exato=cadastro.find(p=>semAcento(p.nome)===semAcento($('nome').value.trim()));
+      if(exato)selecionarCadastro(exato);
+      else if($('nome').value.trim()){
+        $('nome').value='';
+        $('status').textContent='⚠️ Nome não está na lista. Escolha um nome da lista.';
+      }
+    }
+  },150);
+});
 
 function relogio(){const d=new Date();$('relogio').textContent=d.toLocaleTimeString('pt-BR');$('dataHoje').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}
 setInterval(relogio,1000);relogio();
@@ -58,6 +100,7 @@ function buscarMatricula(){
   const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
   const bf=document.getElementById('btnLiberarFim');if(bf)bf.style.display='none';
   const achado=cadastro.find(p=>p.matricula===Number($('mat').value));
+  $('nome').disabled=true;esconderListaNome();
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
   $('congregacao').value=pessoa?pessoa.congregacao:'';
@@ -72,7 +115,11 @@ function buscarMatricula(){
   $('btnZap').disabled=!(pessoa&&pessoa.telefone);
   if(pessoa&&!pessoa.telefone)$('status').textContent='⚠️ '+pessoa.nome+' sem telefone no cadastro';
   else if(pessoa)$('status').textContent='Olá, '+pessoa.nome.split(' ')[0]+'. Toque em ENVIAR CÓDIGO NO ZAP.';
-  else if($('mat').value.length===5)$('status').textContent='Matrícula '+$('mat').value+' não encontrada';
+   else if($('mat').value.length===5){
+    $('status').textContent='⚠️ Matrícula '+$('mat').value+' não encontrada. Pesquise pelo nome abaixo.';
+    $('nome').disabled=false;$('nome').value='';$('nome').focus();
+  }
+
   if(pessoa&&!USAR_CODIGO){
     $('btnZap').disabled=true;
     $('codigo').disabled=true;
