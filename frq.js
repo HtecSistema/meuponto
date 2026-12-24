@@ -155,6 +155,7 @@ async function verificarFrequencia(){
       $('horaSaida').textContent='registrada às '+reg.saida;
       $('tempo').value=reg.tempo;
       $('status').textContent='⚠️ '+reg.nome+' já fez entrada e saída nesta ata.';
+      $('status').classList.add('piscando');
       return;
     }
     if(reg.entrada){
