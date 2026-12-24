@@ -45,7 +45,7 @@ input:disabled{background:#efedfb;color:var(--verde);font-weight:800;border-colo
 .entrada{background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 14px 28px rgba(109,40,217,.42)}
 .saida{background:linear-gradient(135deg,#fb7185,#f97316);box-shadow:0 14px 28px rgba(249,115,22,.38)}
 .ponto button:disabled{opacity:.3;box-shadow:none;cursor:not-allowed}
-.status{text-align:left;font-weight:800;color:var(--verde);background:linear-gradient(90deg,rgba(124,58,237,.1),rgba(37,99,235,.06));border-left:4px solid var(--verde2);border-radius:12px;padding:11px 13px;margin-top:14px;font-size:18px;line-height:1.4}
+.status{text-align:left;font-weight:800;color:var(--verde);background:linear-gradient(90deg,rgba(124,58,237,.1),rgba(37,99,235,.06));border-left:4px solid var(--verde2);border-radius:12px;padding:11px 13px;margin-top:14px;font-size:12px;line-height:1.4}
 @keyframes piscar{0%,100%{opacity:1;background:#fef3c7}50%{opacity:.35;background:#fde68a}}
 .piscando{animation:piscar .7s ease-in-out infinite}
 .item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--linha);border-left:4px solid var(--verde2);border-radius:18px;padding:14px;margin-top:10px;animation:sobe .3s;box-shadow:0 8px 20px rgba(27,20,64,.07);transition:transform .15s,box-shadow .15s}
