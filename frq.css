@@ -35,7 +35,7 @@ input:disabled{background:#edf4ee;color:var(--verde);font-weight:800;border-styl
 .entrada{background:linear-gradient(140deg,var(--verde3),var(--verde2) 60%,#256652)}
 .saida{background:linear-gradient(140deg,#e2a76f,#c07f4a 60%,#a96a38)}
 .ponto button:disabled{opacity:.32;box-shadow:none;cursor:not-allowed}
-.status{text-align:center;font-weight:800;color:var(--verde);background:none;border:none;box-shadow:none;padding:10px 2px 0;margin-top:14px;font-size:14px;line-height:1.45}
+.status{text-align:left;font-weight:800;color:var(--verde);background:none;border:none;box-shadow:none;padding:10px 2px 0;margin-top:6px;font-size:20px;line-height:1.45}
 @keyframes piscar{0%,100%{opacity:1;background:#fef3c7}50%{opacity:.25;background:#fde68a}}
 .piscando{animation:piscar .7s ease-in-out infinite;font-weight:700;border-radius:15px;padding:13px}
 .item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--linha);border-left:4px solid var(--verde3);border-radius:17px;padding:14px;margin-top:10px;animation:sobe .3s;box-shadow:0 6px 16px rgba(23,53,45,.06)}
@@ -52,7 +52,8 @@ input:disabled{background:#edf4ee;color:var(--verde);font-weight:800;border-styl
 body{padding-top:345px}
 .relogio{font-size:46px}
 .card{padding:16px;border-radius:22px}
-.grid{gap:10px}
+.grid{grid-template-columns:1fr;gap:10px}
+.f.full,.trio{grid-column:span 1}
 label{font-size:11.5px}
 .trio{gap:10px}
 .trio.quarteto{grid-template-columns:1fr 1fr}
