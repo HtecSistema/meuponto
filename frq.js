@@ -52,6 +52,7 @@ $('data').addEventListener('change',()=>{
 });
 
 function buscarMatricula(){
+  $('status').classList.remove('piscando');
   const achado=cadastro.find(p=>p.matricula===Number($('mat').value));
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
