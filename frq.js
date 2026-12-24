@@ -102,7 +102,7 @@ function enviarCodigo(){
   codigoGerado=String(Math.floor(100000+Math.random()*900000));
   let tel=String(pessoa.telefone).replace(/\D/g,'');
   if(tel.length<=11)tel='55'+tel;
-  const msg='SCorF - Olá '+pessoa.nome.split(' ')[0]+', seu código de confirmação de presença é: '+codigoGerado;
+  const msg='SCORF - Olá '+pessoa.nome.split(' ')[0]+', seu código de confirmação de presença é: '+codigoGerado;
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
   $('status').textContent='Código enviado para '+pessoa.telefone+'. Digite o código que ele informar.';
   $('codigo').focus();
@@ -215,7 +215,7 @@ async function registrar(tipo){
     if(!liberado){
 $('status').innerHTML='⚠️ A reunião já finalizou às '+ata.horaFim+'.<br>Pedido de liberação enviado ao administrador.';
 toast('⚠️ Reunião finalizada. Pedido enviado ao administrador');
-const msg='SCorF - Pedido de liberação\nNome: '+pessoa.nome+'\nMatrícula: '+$('mat').value+'\nAta: '+ata.numAta+'\nReunião finalizou às '+ata.horaFim+'\nPode liberar meu registro de frequência?';
+const msg='SCORF - Pedido de liberação\nNome: '+pessoa.nome+'\nMatrícula: '+$('mat').value+'\nAta: '+ata.numAta+'\nReunião finalizou às '+ata.horaFim+'\nPode liberar meu Registro de Frequência?';
 mostrarAvisoFim(msg);
 return;
     }
@@ -419,7 +419,7 @@ document.body.appendChild(modalAviso);
 let msgAviso='';
 function mostrarAvisoFim(msg){
   msgAviso=msg;
-  $('textoAviso').innerHTML='A reunião já finalizou às '+ata.horaFim+'.<br><br>Seu pedido de registro de frequência foi enviado ao administrador.';
+  $('textoAviso').innerHTML='A reunião finalizou às '+ata.horaFim+' do dia '+$('data').value+'.<br>Seu pedido de Registro de Frequência foi enviado ao administrador.<br>Desejas enviar um zap a ele?';
   modalAviso.style.display='flex';
 }
 $('btnCancelarAviso').onclick=()=>modalAviso.style.display='none';
