@@ -1,7 +1,8 @@
 const $=id=>document.getElementById(id);
 const URL_SCRIPT='https://script.google.com/macros/s/AKfycbx1LmuCxotQM3ePfHKDHm60fByhm5CZi3-7d8qyJAV1Xysvj8KCNxeKpBSHAXoTPHLzVA/exec';
 const URL_CADASTRO='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
-let registros=JSON.parse(localStorage.getItem('scorfFrequencia')||'[]'),aberto=null,pessoa=null,ata={},cadastro=[],codigoGerado='',matAtual='';
+let registros=[],aberto=null,pessoa=null,ata={},cadastro=[],codigoGerado='',matAtual='';
+localStorage.removeItem('scorfFrequencia');
 
 fetch(URL_CADASTRO).then(r=>r.json()).then(d=>{cadastro=d}).catch(e=>{$('status').textContent='⚠️ Erro ao baixar cadastro: '+e.message});
 
@@ -66,7 +67,9 @@ function buscarMatricula(){
   if(pessoa&&!pessoa.telefone)$('status').textContent='⚠️ '+pessoa.nome+' sem telefone no cadastro';
   else if(pessoa)$('status').textContent='Olá, '+pessoa.nome.split(' ')[0]+'. Toque em ENVIAR CÓDIGO NO ZAP.';
   else if($('mat').value.length===5)$('status').textContent='Matrícula '+$('mat').value+' não encontrada';
+  if(pessoa)verificarFrequencia();   // <-- ADICIONA ESSA LINHA
 }
+
 function completarMatricula(){
   const v=$('mat').value.replace(/\D/g,'').slice(0, 5);
   $('mat').value=v?v.padStart(5,'0'):'';
@@ -103,8 +106,71 @@ $('codigo').addEventListener('input',()=>{
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('mostra');setTimeout(()=>$('toast').classList.remove('mostra'),3200)}
 const hora=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 
+
+function pendentes(){try{return JSON.parse(localStorage.getItem('scorfPendentes')||'[]')}catch(e){return[]}}
+function guardarPendentes(f){localStorage.setItem('scorfPendentes',JSON.stringify(f))}
+
+async function enviarFrequencia(dados){
+  const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados)});
+  const d=await r.json();
+  if(!d.ok)throw new Error(d.erro||'erro na planilha');
+}
+
+async function salvarNaPlanilha(){
+  if(!aberto)return;
+  const dados={action:'registrarFrequencia',...aberto,justificativa:$('justificativa').value,obs:$('obs').value};
+  try{
+    await enviarFrequencia(dados);
+    toast('✅ Salvo na planilha');
+  }catch(e){
+    const f=pendentes().filter(p=>!(p.numAta===dados.numAta&&p.mat===dados.mat));
+    f.push(dados);guardarPendentes(f);
+    toast('📴 Sem internet. Vai sincronizar depois');
+  }
+}
+
+async function sincronizarPendentes(){
+  let f=pendentes();
+  if(!f.length||!navigator.onLine)return;
+  const restou=[];
+  for(const dados of f){
+    try{await enviarFrequencia(dados)}catch(e){restou.push(dados)}
+  }
+  guardarPendentes(restou);
+  if(f.length>restou.length)toast('✅ '+(f.length-restou.length)+' registro(s) sincronizado(s)');
+}
+window.addEventListener('online',sincronizarPendentes);
+sincronizarPendentes();
+
+async function verificarFrequencia(){
+  if(!pessoa||!ata.numAta)return;
+  const mat=$('mat').value;
+  try{
+    const r=await fetch(URL_SCRIPT+'?action=frequencia&numAta='+encodeURIComponent(ata.numAta)+'&mat='+mat);
+    const reg=await r.json();
+    if(!reg||mat!==$('mat').value)return;
+    if(reg.saida){
+      $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('btnZap').disabled=true;
+      $('horaEntrada').textContent='registrada às '+reg.entrada;
+      $('horaSaida').textContent='registrada às '+reg.saida;
+      $('tempo').value=reg.tempo;
+      $('status').textContent='⚠️ '+reg.nome+' já fez entrada e saída nesta ata.';
+      return;
+    }
+    if(reg.entrada){
+      const [h,m]=reg.entrada.split(':').map(Number);
+      const d=new Date();d.setHours(h,m,0,0);
+      aberto={mat,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10),justificativa:'',obs:''};
+      $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('btnZap').disabled=true;$('codigo').disabled=true;
+      $('horaEntrada').textContent='registrada às '+reg.entrada;
+      $('horaSaida').textContent='toque ao sair';
+      $('status').textContent='👋 '+pessoa.nome.split(' ')[0]+', entrada de '+reg.entrada+' recuperada. Toque em SAÍDA ao sair.';
+    }
+  }catch(e){}
+}
+
 function registrar(tipo){
-  completarMatricula();
+  if(tipo==='entrada')completarMatricula();
   if(!ata.numAta){toast('⚠️ Sem ata carregada, não dá pra registrar');return}
   if(!pessoa){toast('⚠️ Matrícula não encontrada');$('mat').focus();return}
   if(tipo==='entrada'&&$('codigo').value!==codigoGerado){toast('⚠️ Código não confirmado');return}
@@ -116,6 +182,7 @@ function registrar(tipo){
     $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('mat').disabled=true;$('btnZap').disabled=true;$('codigo').disabled=true;
     $('status').textContent='✅ '+pessoa.nome+' presente desde '+hora(d);
     toast('✅ Entrada registrada!');
+    salvarNaPlanilha();
   }else{
     aberto.saida=d.toISOString();
     const min=Math.round((d-new Date(aberto.entrada))/60000);
@@ -126,9 +193,9 @@ function registrar(tipo){
     $('horaSaida').textContent='registrada às '+hora(d);
     $('btnEntrada').disabled=true;$('horaEntrada').textContent='aguardando código';$('btnSaida').disabled=true;$('mat').disabled=false;$('codigo').disabled=false;$('codigo').value='';codigoGerado='';matAtual='';
     $('status').textContent='Saída registrada. Tempo total: '+aberto.tempo;
-    toast('👋 Saída registrada • '+aberto.tempo);aberto=null;
+    toast('👋 Saída registrada • '+aberto.tempo);salvarNaPlanilha();aberto=null;
   }
-  localStorage.setItem('scorfFrequencia',JSON.stringify(registros));listar();
+  listar();
 }
 function listar(){
   const hoje=new Date().toISOString().slice(0, 10),dia=registros.filter(r=>r.data===hoje);
