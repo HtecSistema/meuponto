@@ -11,11 +11,10 @@
 <div id="toast"></div>
 
 <div class="top">
-  <b>SCorF</b><span>Sistema de Controle, Relatório e Frequência</span>
+  <div class="titulo">Registro de frequência</div>
   <div class="relogio" id="relogio">--:--:--</div>
   <div class="data" id="dataHoje"></div>
 </div>
-
 <div class="card">
   <div class="sec">Registro de frequência <i id="chipAta">Ata —</i></div>
   <div class="grid">
@@ -25,11 +24,13 @@
       <div class="f"><label>Código</label><input id="codigo" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------"></div>
     </div>
     <div class="f full"><button id="btnZap" onclick="enviarCodigo()" disabled>Enviar código no zap</button></div>
-    <div class="f full"><label>Nome</label><input id="nome" disabled placeholder="Vem pela matrícula"></div>
-    <div class="f"><label>Congregação</label><input id="congregacao" disabled placeholder="Automático"></div>
-    <div class="f"><label>Tipo de reunião</label><input id="tipo" disabled placeholder="Automático"></div>
-    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled placeholder="Automático"></div>
-    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled placeholder="Automático"></div>
+<div class="f full"><label>Nome</label><input id="nome" disabled></div>
+<div class="f"><label>Congregação</label><input id="congregacao" disabled></div>
+<div class="f"><label>Tipo de reunião</label><input id="tipo" disabled></div>
+<div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
+<div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
+
+
     <div class="trio">
       <div class="f"><label>Nº da ata</label><input id="numAta" disabled placeholder="Automático"></div>
       <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
