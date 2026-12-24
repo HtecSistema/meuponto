@@ -21,7 +21,7 @@
   <div class="grid">
     <div class="trio">
       <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
-      <div class="f"><label>WhatsApp</label><input id="telefone" disabled placeholder="Automático"></div>
+      <div class="f"><label>WhatsApp</label><input id="telefone" disabled placeholder=""></div>
       <div class="f"><label>Código</label><input id="codigo" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------"></div>
     </div>
     <div class="f full"><button id="btnZap" onclick="enviarCodigo()" disabled>Enviar código no zap</button></div>
@@ -52,13 +52,14 @@
       </select>
     </div>
     <div class="f full"><label>Observações</label><textarea id="obs" rows="2" placeholder="Obs"></textarea></div>
-    <div class="f full"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
+    <div class="f full"><label>Usuário</label><input id="usuario" disabled placeholder="usuario"></div>
   </div>
 
   <div class="ponto">
     <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada">aguardando código</small></button>
     <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida">aguardando entrada</small></button>
   </div>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:16px;font-weight:800;color:#61766a;cursor:pointer;font-size:14px"><input type="checkbox" id="chkCodigoHTML" style="width:20px;height:20px;min-height:0;flex:none;accent-color:#2f7d67" onclick="USAR_CODIGO=this.checked;areaCodigo.style.display=this.checked?'block':'none';document.getElementById('codigo').disabled=!this.checked;if(pessoa)buscarMatricula()"> Usar código no Zap</label>
 </div>
 
 <div class="card">
