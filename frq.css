@@ -94,3 +94,9 @@ input:disabled{background:#edf4ee;color:var(--verde);font-weight:800;border-styl
   animation:piscar .7s ease-in-out infinite;
   font-weight:700;
 }
+
+.trio.quarteto{grid-template-columns:repeat(4,1fr)}
+@media(max-width:520px){
+.grid>.trio.quarteto{display:grid;grid-column:span 2;grid-template-columns:repeat(4,1fr);gap:10px;order:12}
+.grid>.trio.quarteto>.f{order:0!important}
+}
