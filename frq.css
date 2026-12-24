@@ -85,3 +85,12 @@ input:disabled{background:#edf4ee;color:var(--verde);font-weight:800;border-styl
 .top:after{border-color:rgba(23,53,45,.12)}
 .relogio{font-size:48px;color:#17352d;text-shadow:none;margin-top:6px}
 .data{color:#3d5c4f;opacity:1}
+
+@keyframes piscar{
+  0%,100%{opacity:1;background:#fef3c7}
+  50%{opacity:.25;background:#fde68a}
+}
+.piscando{
+  animation:piscar .7s ease-in-out infinite;
+  font-weight:700;
+}
