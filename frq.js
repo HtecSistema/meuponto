@@ -84,8 +84,7 @@ async function carregarAta(dataAlvo){
     $('inicio').value=ata.horaIni||'';
     if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
     $('usuario').value=ata.usuario||'';
-    $('chipAta').textContent='Ata '+ata.numAta;
-    $('status').textContent='Ata carregada ('+p.texto+'). Digite a matrícula.';
+    $('status').textContent='Ata '+ata.numAta+' carregada ('+p.texto+'). Digite a matrícula.';
   }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
 }
 carregarAta();
@@ -447,7 +446,7 @@ $('btnConfirmarAdmFim').onclick=async()=>{
 };
 
 let modalAviso=document.createElement('div');
-modalAviso.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10003;align-items:center;justify-content:center;padding:20px';
+modalAviso.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10003;align-items:flex-start;justify-content:center;padding:42vh 20px 20px';
 modalAviso.innerHTML=`<div style="background:#fff;border-radius:20px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
 <div style="font-size:17px;font-weight:800;color:#17352d;margin-bottom:12px">⚠️ Reunião finalizada</div>
 <div id="textoAviso" style="color:#61766a;font-size:15px;line-height:1.5"></div>
