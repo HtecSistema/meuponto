@@ -83,7 +83,7 @@ async function carregarAta(dataAlvo){
     $('tipo').value=ata.tipo||'';
     $('inicio').value=ata.horaIni||'';
     if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
-    $('usuario').value=ata.usuario||'';
+    $('usuario').textContent=ata.usuario||'';
     $('status').textContent='Ata '+ata.numAta+' carregada ('+p.texto+'). Digite a matrícula.';
   }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
 }
