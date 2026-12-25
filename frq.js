@@ -104,8 +104,68 @@ Object.defineProperty($('status'),'innerHTML',{
   set(v){_statusTexto=String(v).replace(/<br\s*\/?>/gi,' ');mostrarNaJanelinha(_statusTexto)}
 });
 
-async function carregarAta(dataAlvo){
+let todasAtas=[];
+let modalAta=document.createElement('div');
+modalAta.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10006;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto';
+modalAta.innerHTML=`<div style="background:#fff;border-radius:20px;padding:22px 18px;max-width:420px;width:100%;box-shadow:0 12px 30px rgba(23,53,45,.25)">
+<div style="font-size:18px;font-weight:800;color:#17352d;text-align:center">📋 Qual é a sua reunião?</div>
+<div style="color:#61766a;font-size:14px;text-align:center;margin:6px 0 14px">Toque na reunião do seu departamento</div>
+<input id="buscaAta" type="text" placeholder="🔎 Buscar departamento..." style="width:100%;padding:12px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;margin-bottom:12px">
+<div id="listaAtas"></div>
+<button type="button" onclick="modalAta.style.display='none'" style="width:100%;margin-top:6px;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Fechar</button>
+</div>`;
+document.body.appendChild(modalAta);
+
+function selecionarAta(a){
   const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  ata=a;
+  modalAta.style.display='none';
+  const p=partesData(ata.dataAta);
+  $('numAta').value=ata.numAta;
+  $('data').value=p.texto;
+  $('mes').value=meses[parseInt(p.mes,10)-1]||'';
+  $('ano').value=p.ano;
+  $('mesTexto').textContent=$('mes').value;
+  $('anoTexto').textContent=$('ano').value;
+  $('tipo').value=ata.tipo||'';
+  $('inicio').value=ata.horaIni||'';
+  if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
+  $('usuario').textContent=ata.usuario||'';
+  $('status').textContent='------------------------------\nReunião selecionada\n------------------------------\nReunião: <span style="color:#DC2626">'+ata.tipo+'</span>\nData da reunião: <span style="color:#DC2626">'+p.texto+'</span>\nNúmero da Ata: <span style="color:#DC2626">'+ata.numAta+'</span>\n------------------------------\nInforme sua matrícula para Frequência';
+  if($('mat').value.length===5)buscarMatricula();
+}
+
+function mostrarCardsAta(lista){
+  const caixa=document.getElementById('listaAtas');
+  caixa.innerHTML='';
+  if(!lista.length){
+    if(document.getElementById('buscaAta').value.trim()){
+      caixa.innerHTML='<div style="padding:16px;color:#61766a;text-align:center">Nenhuma reunião encontrada</div>';
+    }else{
+      caixa.innerHTML='<div style="padding:16px;color:#61766a;text-align:center;line-height:1.6">⚠️ Nenhuma reunião de hoje encontrada.<br>Procure o responsável do seu departamento para criar a ata da reunião.<br><br><button type="button" onclick="carregarAta()" style="background:#2f7d67;color:#fff;border:none;padding:12px 20px;border-radius:13px;font-weight:800;cursor:pointer">🔄 Tentar novamente</button></div>';
+    }
+    return;
+  }
+  lista.forEach(a=>{
+    const p=partesData(a.dataAta);
+    let card=document.createElement('button');
+    card.type='button';
+    card.style.cssText='display:block;width:100%;text-align:left;background:#f4f8f5;border:1.5px solid var(--linha);border-radius:15px;padding:14px;margin-bottom:10px;cursor:pointer';
+    card.innerHTML='<b style="color:#17352d;font-size:16px">'+(a.tipo||'Reunião')+'</b>'
+      +'<span style="display:block;color:#61766a;font-size:14px;margin-top:4px">🕐 '+(a.horaIni||'')+' às '+(a.horaFim||'')+' • '+p.texto+'</span>'
+      +'<span style="display:block;color:#61766a;font-size:14px;margin-top:2px">📍 '+(a.congregacao||'')+(a.respReuniao?' • Resp. '+a.respReuniao:'')+'</span>';
+    card.onclick=()=>selecionarAta(a);
+    caixa.appendChild(card);
+  });
+}
+
+document.addEventListener('input',e=>{
+  if(e.target.id!=='buscaAta')return;
+  const q=semAcento(e.target.value.trim());
+  mostrarCardsAta(todasAtas.filter(a=>semAcento((a.tipo||'')+' '+(a.congregacao||'')+' '+(a.respReuniao||'')).includes(q)));
+});
+
+async function carregarAta(dataAlvo){
   $('status').textContent='Buscando ata...';
   modalBusca.style.display='flex';
   try{
@@ -116,23 +176,20 @@ async function carregarAta(dataAlvo){
     catch(e){$('status').textContent='⚠️ O script não devolveu JSON: '+texto.slice(0, 140);return}
     if(!Array.isArray(lista)){$('status').textContent='⚠️ Resposta inesperada: '+texto.slice(0, 140);return}
     const validas=lista.filter(a=>a&&String(a.numAta||'').trim()!=='');
-    const achadas=dataAlvo?validas.filter(a=>partesData(a.dataAta).texto===dataAlvo):validas;
-    ata=achadas[achadas.length-1]||{};
-    if(!ata.numAta){$('status').textContent='⚠️ Nenhuma ata em '+(dataAlvo||'nenhuma data')+'. Total na planilha: '+validas.length;return}
-    const p=partesData(ata.dataAta);
-    $('numAta').value=ata.numAta;
-    $('data').value=p.texto;
-    $('mes').value=meses[parseInt(p.mes,10)-1]||'';
-    $('ano').value=p.ano;
-    $('mesTexto').textContent=$('mes').value;
-    $('anoTexto').textContent=$('ano').value;
-    $('tipo').value=ata.tipo||'';
-    $('inicio').value=ata.horaIni||'';
-    if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
-    $('usuario').textContent=ata.usuario||'';
-    $('status').textContent='------------------------------\nLocalizado última reunião\n------------------------------\nReunião: <span style="color:#DC2626">'+ata.tipo+'</span>\nData da reunião: <span style="color:#DC2626">'+p.texto+'</span>\nNúmero da Ata: <span style="color:#DC2626">'+ata.numAta+'</span>\n------------------------------\nInforme sua matrícula para Frequência';
+    if(dataAlvo){
+      const achadas=validas.filter(a=>partesData(a.dataAta).texto===dataAlvo);
+      if(achadas.length===1){selecionarAta(achadas[0]);return}
+      todasAtas=achadas.slice().reverse();
+    }else{
+      const hoje=new Date().toLocaleDateString('pt-BR');
+      const deHoje=validas.filter(a=>partesData(a.dataAta).texto===hoje);
+      todasAtas=deHoje.slice().reverse();
+    }
+    modalBusca.style.display='none';
+    document.getElementById('buscaAta').value='';
+    mostrarCardsAta(todasAtas);
+    modalAta.style.display='flex';
   }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
-  finally{fecharBusca()}
 }
 carregarAta();
 
@@ -278,7 +335,7 @@ async function verificarFrequencia(){
       const [h,m]=reg.entrada.split(':').map(Number);
       const d=new Date();d.setHours(h,m,0,0);
 
-      aberto={mat,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10),justificativa:'',obs:''};
+      aberto={mat,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10)}
       $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('btnZap').disabled=true;$('codigo').disabled=true;
       $('horaEntrada').textContent='registrada às '+reg.entrada;
       $('horaSaida').textContent='toque ao sair';
@@ -310,7 +367,7 @@ if(USAR_CODIGO&&tipo==='entrada'&&$('codigo').value!==codigoGerado){toast('⚠�
       const agora=new Date();
       $('justificativa').value='Outros Motivos';
       $('obs').value='Registro de frequência pós-reunião, liberado pelo administrador a pedido do obreiro que esqueceu de registrar durante a reunião.';
-      aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:'',obs:$('obs').value};
+      aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10)}
       registros.unshift(aberto);
       $('horaEntrada').textContent='registrada às '+hora(agora);
       $('horaSaida').textContent='registrada às '+hora(agora);
@@ -337,7 +394,7 @@ return;
   }
   const d=new Date();
   if(tipo==='entrada'){
-    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10),justificativa:'', obs:''};
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10), obs:''};
     if($('justificativa').value){fecharPorJustificativa();return}
     registros.unshift(aberto);
     $('horaEntrada').textContent='registrada às '+hora(d);$('horaSaida').textContent='toque ao sair';
@@ -395,7 +452,7 @@ $('btnConfirmarAdm').onclick=async()=>{
     if(!d.ok)throw new Error(d.erro||'erro');
     modalAdm.style.display='none';btnAlterar.style.display='none';
     const agora=new Date();
-    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:'',tempo:'',horas:'',data:agora.toISOString().slice(0,10),justificativa:'',obs:''};
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:'',tempo:'',horas:'',data:agora.toISOString().slice(0,10)}
     $('justificativa').value='';$('obs').value='';$('tempo').value='';
     $('horaEntrada').textContent='registrada às '+d.entrada;
     $('horaSaida').textContent='toque ao sair';
