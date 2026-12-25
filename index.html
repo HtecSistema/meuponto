@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SCorF - Frequência</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="frq.css?v=15">
+<link rel="stylesheet" href="frq.css?v=24">
 </head>
 <body>
 <div id="toast"></div>
@@ -29,7 +29,7 @@
 <div class="card">
   <div class="sec">Dados do membro</div>
   <div class="grid">
-    <div class="f full"><label>Nome</label><input id="nome" disabled></div>
+    <div class="f full"><div class="label-linha"><label>Nome</label><span class="zap-label" id="telefone"></span></div><input id="nome" disabled></div>
     <div class="f full"><label>Justificativa</label>
       <select id="justificativa">
         <option value="">Selecione (só se precisar)</option>
@@ -45,9 +45,9 @@
 <div class="card">
   <div class="sec">Dados da ata</div>
   <div class="grid">
-    <div class="f"><label>Nº Ata</label><input id="numAta" disabled style="font-size:12px"></div>
+    <div class="f"><label>Nº da ata</label><input id="numAta" disabled style="font-size:12px"></div>
     <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
-    <div class="f"><label>Local Reunião</label><input id="congregacao" disabled></div>
+    <div class="f"><label>Congregação</label><input id="congregacao" disabled></div>
     <div class="f"><label>Tipo de reunião</label><input id="tipo" disabled></div>
     <div class="trio">
       <div class="f"><label>Início</label><input id="inicio" disabled></div>
@@ -56,7 +56,6 @@
     </div>
     <div class="f"><label>Mês</label><input id="mes" disabled></div>
     <div class="f"><label>Ano</label><input id="ano" disabled></div>
-    <div class="f full"><label>WhatsApp</label><input id="telefone" disabled></div>
     <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
     <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
   </div>
