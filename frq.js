@@ -64,23 +64,36 @@ function partesData(s){
 let modalBusca=document.createElement('div');
 modalBusca.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10005;align-items:center;justify-content:center;padding:20px';
 modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:28px 24px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5">🔎 Buscando ata...</div>
+<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:left">🔎 Buscando ata...</div>
 <div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um instante</div>
+<button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:18px;background:#2f7d67;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer;pointer-events:auto">OK</button>
 </div>`;
 document.body.appendChild(modalBusca);
 function fecharBusca(){}
 let timerBusca=null;
+let suprimirAviso=false;
+let aoFecharJanelinha=null;
 function mostrarNaJanelinha(msg){
-  if(!msg)return;
-  $('textoBusca').textContent=msg;
-  $('subBusca').style.display=msg.includes('Buscando')?'block':'none';
+  if(!msg||suprimirAviso)return;
+  $('textoBusca').innerHTML=msg;
+  const buscando=msg.includes('Buscando');
+  $('subBusca').style.display=buscando?'block':'none';
+  $('btnOkBusca').style.display=buscando?'none':'block';
   modalBusca.style.display='flex';
   clearTimeout(timerBusca);
-  timerBusca=setTimeout(()=>{
-    modalBusca.style.display='none';
-    if(!$('mat').disabled)$('mat').focus();
-  },2500);
+  if(buscando){
+    timerBusca=setTimeout(()=>{
+      modalBusca.style.display='none';
+      if(!$('mat').disabled)$('mat').focus();
+    },2500);
+  }
 }
+document.addEventListener('click',e=>{
+  if(e.target.id!=='btnOkBusca')return;
+  modalBusca.style.display='none';
+  if(aoFecharJanelinha){const f=aoFecharJanelinha;aoFecharJanelinha=null;f()}
+  else if(!$('mat').disabled)$('mat').focus();
+});
 let _statusTexto='';
 Object.defineProperty($('status'),'textContent',{
   get(){return _statusTexto},
@@ -90,7 +103,6 @@ Object.defineProperty($('status'),'innerHTML',{
   get(){return _statusTexto},
   set(v){_statusTexto=String(v).replace(/<br\s*\/?>/gi,' ');mostrarNaJanelinha(_statusTexto)}
 });
-
 
 async function carregarAta(dataAlvo){
   const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -118,7 +130,7 @@ async function carregarAta(dataAlvo){
     $('inicio').value=ata.horaIni||'';
     if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
     $('usuario').textContent=ata.usuario||'';
-    $('status').textContent='Ata '+ata.numAta+' carregada ('+p.texto+'). Digite a matrícula.';
+    $('status').textContent='------------------------------\nLocalizado última reunião\n------------------------------\nReunião: <span style="color:#DC2626">'+ata.tipo+'</span>\nData da reunião: <span style="color:#DC2626">'+p.texto+'</span>\nNúmero da Ata: <span style="color:#DC2626">'+ata.numAta+'</span>\n------------------------------\nInforme sua matrícula para Frequência';
   }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
   finally{fecharBusca()}
 }
@@ -174,7 +186,7 @@ $('mat').addEventListener('input',()=>{
   if($('mat').value.length===5)buscarMatricula();
   else{pessoa=null;matAtual='';codigoGerado='';$('codigo').value='';$('nome').value='';$('congregacao').value='';$('telefone').textContent='';$('funcaoEclesiastica').textContent='';$('funcaoCongregacao').textContent='';$('btnZap').disabled=true;$('btnEntrada').disabled=true}
 });
-$('mat').addEventListener('blur',completarMatricula);
+$('mat').addEventListener('blur',()=>{if($('mat').value.length<5)completarMatricula()});
 $('mat').addEventListener('keydown',e=>{if(e.key==='Enter'){completarMatricula();$('mat').blur()}});
 
 function enviarCodigo(){
@@ -276,7 +288,7 @@ async function verificarFrequencia(){
 }
 
 async function registrar(tipo){
-  if(tipo==='entrada')completarMatricula();
+  if(tipo==='entrada'){suprimirAviso=true;completarMatricula();suprimirAviso=false}
   if(!ata.numAta){toast('⚠️ Sem ata carregada, não dá pra registrar');return}
   if(!pessoa){toast('⚠️ Matrícula não encontrada');$('mat').focus();return}
   if($('justificativa').value==='Outros Motivos'&&!$('obs').value.trim()){
@@ -284,34 +296,39 @@ async function registrar(tipo){
     $('status').textContent='⚠️ Outros Motivos precisa de justificativa em Observações.';
     $('obs').focus();return;
   }
-  if(USAR_CODIGO&&tipo==='entrada'&&$('codigo').value!==codigoGerado){toast('⚠️ Código não confirmado');return}
+if(USAR_CODIGO&&tipo==='entrada'&&$('codigo').value!==codigoGerado){toast('⚠️ Código não confirmado');return}
   if(tipo==='entrada'&&passouFim()){
-    let liberado=false;
+    let liberado=false,pendente=false;
     try{
       const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({action:'pedirLiberacao',numAta:ata.numAta,mat:$('mat').value,nome:pessoa.nome})});
+        body:JSON.stringify({action:'consultarLiberacao',numAta:ata.numAta,mat:$('mat').value})});
       const d=await r.json();
       liberado=!!d.liberado;
+      pendente=!!d.pendente;
     }catch(e){}
-    if(!liberado){
-$('status').innerHTML='⚠️ A reunião já finalizou às '+ata.horaFim+'.<br>Pedido de liberação enviado ao administrador.';
-toast('⚠️ Reunião finalizada. Pedido enviado ao administrador');
-const msg='SCORF - Pedido de liberação\nNome: '+pessoa.nome+'\nMatrícula: '+$('mat').value+'\nAta: '+ata.numAta+'\nReunião finalizou às '+ata.horaFim+'\nPode liberar meu Registro de Frequência?';
+    if(liberado){
+      const agora=new Date();
+      $('justificativa').value='Outros Motivos';
+      $('obs').value='Registro de frequência pós-reunião, liberado pelo administrador a pedido do obreiro que esqueceu de registrar durante a reunião.';
+      aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:'',obs:$('obs').value};
+      registros.unshift(aberto);
+      $('horaEntrada').textContent='registrada às '+hora(agora);
+      $('horaSaida').textContent='registrada às '+hora(agora);
+      $('tempo').value='00:00 (0,00h)';
+      $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('mat').disabled=false;
+      $('status').textContent='✅ '+pessoa.nome.split(' ')[0]+', você já foi liberado pelo administrador.\nSua frequência foi registrada às '+hora(agora)+'.';
+      toast('✅ Frequência registrada com liberação do adm');
+      salvarNaPlanilha();aberto=null;
+      return;
+    }
+    if(pendente){
+      $('status').textContent='⏳ '+pessoa.nome.split(' ')[0]+', você já fez o pedido de liberação pra esta ata.\nAguarde o administrador liberar e tente registrar novamente.';
+      toast('⏳ Pedido já enviado, aguardando o adm');
+      return;
+    }
+const msg='*Pedido de Justificativa de Ausência*\n------------------------------------------------------------\nNome: *'+pessoa.nome+'*\nMatrícula: *'+$('mat').value+'*\nNº Ata: *'+ata.numAta+'*\n------------------------------------------------------------\nSolicito liberação de Registro de Frequência para Justificativa de Ausência';
 mostrarAvisoFim(msg);
 return;
-    }
-    const agora=new Date();
-    $('obs').value='Frequencia registrado pos reuniao devido lapso do obreiro';
-    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:'',obs:'Frequencia registrado pos reuniao devido lapso do obreiro'};
-    registros.unshift(aberto);
-    $('horaEntrada').textContent='registrada às '+hora(agora);
-    $('horaSaida').textContent='registrada às '+hora(agora);
-    $('tempo').value='00:00 (0,00h)';
-    $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('mat').disabled=false;
-    $('status').textContent='✅ Liberado pelo administrador. Entrada e saída registradas às '+hora(agora)+'.';
-    toast('✅ Frequência registrada com liberação do adm');
-    salvarNaPlanilha();aberto=null;
-    return;
   }
   if(tipo==='saida'&&antesFim()&&!/\bsa[ií]da\b/i.test($('obs').value)){
     $('status').textContent='⚠️ A reunião ainda não terminou, termina às '+ata.horaFim+'. Pra sair antes, escreva o motivo em Observações usando a palavra saída. Ex: Saída antecipada: ...';
@@ -320,7 +337,7 @@ return;
   }
   const d=new Date();
   if(tipo==='entrada'){
-    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10), justificativa:'', obs:''};
+    aberto={mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10),justificativa:'', obs:''};
     if($('justificativa').value){fecharPorJustificativa();return}
     registros.unshift(aberto);
     $('horaEntrada').textContent='registrada às '+hora(d);$('horaSaida').textContent='toque ao sair';
@@ -473,7 +490,7 @@ $('btnConfirmarAdmFim').onclick=async()=>{
 let modalAviso=document.createElement('div');
 modalAviso.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10003;align-items:flex-start;justify-content:center;padding:42vh 20px 20px';
 modalAviso.innerHTML=`<div style="background:#fff;border-radius:20px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div style="font-size:17px;font-weight:800;color:#17352d;margin-bottom:12px">⚠️ Reunião finalizada</div>
+<div style="font-size:17px;font-weight:800;color:#17352d;margin-bottom:12px">⚠️ ATENÇÃO</div>
 <div id="textoAviso" style="color:#61766a;font-size:15px;line-height:1.5"></div>
 <div style="display:flex;gap:10px;margin-top:20px">
 <button type="button" id="btnCancelarAviso" style="flex:1;background:#E5E7EB;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Agora não</button>
@@ -483,11 +500,15 @@ document.body.appendChild(modalAviso);
 let msgAviso='';
 function mostrarAvisoFim(msg){
   msgAviso=msg;
-  $('textoAviso').innerHTML='A reunião finalizou às '+ata.horaFim+' do dia '+$('data').value+'.<br>Seu pedido de Registro de Frequência foi enviado ao administrador.<br>Desejas enviar um zap a ele?';
+  $('textoAviso').innerHTML='A reunião '+ata.tipo+' referente ata sob nº '+ata.numAta+', finalizou às '+ata.horaFim+' do dia '+$('data').value+'. Não podendo mais Registrar a Frequencia do dia do evento.<br><br>Mas, desejas enviar um pedido de liberação ao administrador para Justificativa da Ausência?';
   modalAviso.style.display='flex';
 }
 $('btnCancelarAviso').onclick=()=>modalAviso.style.display='none';
-$('btnOkAviso').onclick=()=>{
+$('btnOkAviso').onclick=async()=>{
   modalAviso.style.display='none';
+  try{
+    await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'pedirLiberacao',numAta:ata.numAta,mat:$('mat').value,nome:pessoa.nome})});
+  }catch(e){}
   window.open('https://wa.me/5591986032155?text='+encodeURIComponent(msgAviso),'_blank');
 };
