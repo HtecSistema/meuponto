@@ -103,7 +103,7 @@ function buscarMatricula(){
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
   $('congregacao').value=pessoa?pessoa.congregacao:'';
-  $('telefone').value=pessoa?pessoa.telefone:'';
+  $('telefone').textContent=pessoa?pessoa.telefone:'';
   $('funcaoEclesiastica').value=pessoa?pessoa.funcaoEclesiastica:'';
   $('funcaoCongregacao').value=pessoa?pessoa.funcaoCongregacao:'';
   if($('mat').value!==matAtual){
@@ -137,7 +137,7 @@ function completarMatricula(){
 $('mat').addEventListener('input',()=>{
   $('mat').value=$('mat').value.replace(/\D/g,'').slice(0, 5);
   if($('mat').value.length===5)buscarMatricula();
-  else{pessoa=null;matAtual='';codigoGerado='';$('codigo').value='';$('nome').value='';$('congregacao').value='';$('telefone').value='';$('funcaoEclesiastica').value='';$('funcaoCongregacao').value='';$('btnZap').disabled=true;$('btnEntrada').disabled=true}
+  else{pessoa=null;matAtual='';codigoGerado='';$('codigo').value='';$('nome').value='';$('congregacao').value='';$('telefone').textContent='';$('funcaoEclesiastica').value='';$('funcaoCongregacao').value='';$('btnZap').disabled=true;$('btnEntrada').disabled=true}
 });
 $('mat').addEventListener('blur',completarMatricula);
 $('mat').addEventListener('keydown',e=>{if(e.key==='Enter'){completarMatricula();$('mat').blur()}});
