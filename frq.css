@@ -62,9 +62,12 @@ input:disabled,select:disabled{background:rgba(255,255,255,.12);color:#fff;opaci
 .saida{background:linear-gradient(135deg,#a855f7,#ec4899);box-shadow:0 0 0 1px rgba(240,171,252,.55),0 10px 28px rgba(217,70,239,.60)}
 #btnZap{width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(22,163,74,.35)}
 #btnZap:disabled{opacity:.45;cursor:not-allowed}
-.mes-ano{text-align:left;font-size:12px;font-weight:800;letter-spacing:.3px;color:#71717a;margin:16px 0 2px;padding-left:3px}
-.usuario-nome{text-align:center;font-size:13px;font-weight:900;letter-spacing:.3px;text-transform:none;color:#27272a;margin:2px 0 2px}
-.foot{text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;color:#7a7596;margin:4px 0 6px}
+.tempos{display:flex;flex-wrap:wrap;gap:18px;text-align:left;font-size:12px;font-weight:800;letter-spacing:.3px;color:#71717a;margin:16px 0 2px;padding-left:3px}
+.tempos input{display:inline-block;width:auto;min-width:38px;height:auto;min-height:0;border:none;background:none;padding:0;font-size:12px;font-weight:800;color:#27272a;-webkit-text-fill-color:#27272a}
+.tempos #tempo{min-width:78px}
+.mes-ano{text-align:left;font-size:12px;font-weight:800;letter-spacing:.3px;color:#71717a;margin:2px 0 2px;padding-left:3px}
+.usuario-nome{text-align:left;font-size:13px;font-weight:900;letter-spacing:.3px;text-transform:none;color:#27272a;margin:2px 0 2px;padding-left:3px}
+.foot{text-align:left;font-size:11px;font-weight:700;letter-spacing:1px;color:#7a7596;margin:4px 0 6px;padding-left:3px}
 #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);z-index:10004;max-width:min(92vw,480px);background:linear-gradient(135deg,#171233,#4c1d95);color:#fff;font-size:14px;font-weight:800;text-align:center;padding:14px 20px;border-radius:16px;box-shadow:0 18px 40px rgba(23,18,51,.45);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
 #toast.mostra{transform:translate(-50%,0);opacity:1}
 @keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -84,4 +87,5 @@ textarea{font-size:15px;padding:8px 12px}
 #mat{font-size:20px!important}
 .ponto button{font-size:15px;border-radius:14px}
 .ponto.coluna{gap:8px}
+.tempos input{font-size:12px;height:auto;min-height:0;padding:0}
 }
