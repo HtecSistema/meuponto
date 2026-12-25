@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SCorF - Frequência</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="frq.css?v=9">
+<link rel="stylesheet" href="frq.css?v=15">
 </head>
 <body>
 <div id="toast"></div>
@@ -27,15 +27,9 @@
   <button id="btnZap" onclick="enviarCodigo()" disabled style="display:none">Enviar código no zap</button>
 </div>
 <div class="card">
+  <div class="sec">Dados do membro</div>
   <div class="grid">
     <div class="f full"><label>Nome</label><input id="nome" disabled></div>
-    <div class="f full"><label>WhatsApp</label><input id="telefone" disabled></div>
-    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
-    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
-  </div>
-</div>
-<div class="card">
-  <div class="grid">
     <div class="f full"><label>Justificativa</label>
       <select id="justificativa">
         <option value="">Selecione (só se precisar)</option>
@@ -49,6 +43,7 @@
   </div>
 </div>
 <div class="card">
+  <div class="sec">Dados da ata</div>
   <div class="grid">
     <div class="f"><label>Nº da ata</label><input id="numAta" disabled style="font-size:12px"></div>
     <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
@@ -61,13 +56,12 @@
     </div>
     <div class="f"><label>Mês</label><input id="mes" disabled></div>
     <div class="f"><label>Ano</label><input id="ano" disabled></div>
-    <div class="f"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
+    <div class="f full"><label>WhatsApp</label><input id="telefone" disabled></div>
+    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
+    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
   </div>
 </div>
-<div class="card">
-  <div class="sec">Registros de hoje <i id="qTotal">0</i></div>
-  <div id="lista"></div>
-</div>
+<div class="usuario-nome" id="usuario"></div>
 <div class="foot">SCorF - Sistema de Controle, Relatório e Frequência</div>
 <script src="frq.js"></script>
 </body>
