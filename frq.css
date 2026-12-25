@@ -35,6 +35,8 @@ body{margin:0 auto;max-width:760px;min-height:100vh;padding:144px 14px 195px;fon
 .trio{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .trio.quarteto{grid-template-columns:repeat(4,1fr)}
 label{font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:none;color:var(--cinza);padding-left:3px}
+.label-linha{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.zap-label{font-size:12px;font-weight:800;letter-spacing:.3px;color:#71717a;padding-right:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
 input,select,textarea{width:100%;height:44px;min-height:44px;border:1.5px solid var(--linha);border-radius:14px;background:var(--campo);padding:3px 13px;font:inherit;font-size:13px;font-weight:600;color:#fff;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
 textarea{height:auto;min-height:56px;resize:vertical;padding:9px 13px}
@@ -74,7 +76,6 @@ body{padding:140px 10px 175px}
 .grid{grid-template-columns:1fr 1fr;gap:10px}
 .topo-grid{gap:10px}
 .f.full{grid-column:span 2}
-.f:has(#telefone){display:none!important}
 .trio{grid-column:span 2;gap:10px}
 .trio.quarteto{grid-template-columns:1fr 1fr}
 input,select{font-size:15px;height:44px;min-height:44px;padding:2px 12px}
