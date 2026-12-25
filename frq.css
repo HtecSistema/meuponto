@@ -1,6 +1,6 @@
 :root{--verde:#1b1440;--verde2:#6d28d9;--verde3:#2563eb;--fundo:#e9e7fb;--texto:#1c1930;--cinza:#6f6a8a;--linha:#ddd9f5;--sombra:0 20px 45px rgba(27,20,64,.14),0 2px 8px rgba(27,20,64,.06)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Arial,sans-serif;background:radial-gradient(900px 480px at 15% -120px,rgba(124,58,237,.42),transparent 60%),radial-gradient(800px 460px at 95% 0,rgba(37,99,235,.36),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(219,39,119,.18),transparent 60%),linear-gradient(180deg,#f1efff,var(--fundo));background-attachment:fixed;color:var(--texto);padding:336px 14px 195px;max-width:760px;margin-inline:auto;min-height:100vh}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Arial,sans-serif;background:radial-gradient(900px 480px at 15% -120px,rgba(124,58,237,.42),transparent 60%),radial-gradient(800px 460px at 95% 0,rgba(37,99,235,.36),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(219,39,119,.18),transparent 60%),linear-gradient(180deg,#f1efff,var(--fundo));background-attachment:fixed;color:var(--texto);padding:308px 14px 195px;max-width:760px;margin-inline:auto;min-height:100vh}
 .top{position:fixed;left:14px;right:14px;bottom:12px;z-index:50;max-width:732px;margin-inline:auto;overflow:hidden;background:linear-gradient(120deg,#171233,#4c1d95,#2563eb,#4c1d95,#171233);background-size:220% 220%;animation:fundoTop 9s ease infinite;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:30px;padding:20px 18px 18px;text-align:center;box-shadow:0 24px 50px rgba(27,20,64,.42)}
 @keyframes fundoTop{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .top:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.55),transparent 65%);left:-120px;bottom:-220px;animation:flutua 6s ease-in-out infinite}
@@ -45,8 +45,7 @@ input:disabled,select:disabled{background:#efeafd;color:#4a4568;opacity:1;-webki
 .saida{background:linear-gradient(135deg,#7c3aed,#db2777);box-shadow:0 12px 26px rgba(124,58,237,.4)}
 #btnZap{width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(22,163,74,.35)}
 #btnZap:disabled{opacity:.45;cursor:not-allowed}
-.status{display:block;width:100%;margin:0 0 12px;text-align:left;font-size:14px;font-weight:700;color:var(--verde);background:linear-gradient(135deg,#ede9fe,#dbeafe);border:1px solid #ddd6fe;border-left:9px solid var(--verde2);border-radius:18px;padding:13px 14px;line-height:1.5;box-shadow:0 8px 20px rgba(109,40,217,.14)}
-.status{display:block;width:100%;margin:0 0 12px;text-align:left;font-size:14px;font-weight:700;color:var(--verde);background:linear-gradient(135deg,#ede9fe,#dbeafe);border:1px solid #ddd6fe;border-left:9px solid var(--verde2);border-radius:18px;padding:13px 14px;line-height:1.5;box-shadow:0 8px 20px rgba(109,40,217,.14)}
+.status{display:block;width:100%;margin:0 0 12px;text-align:left;font-size:14px;font-weight:700;color:var(--verde);background:none;border:none;border-radius:0;padding:0;line-height:1.5;box-shadow:none}
 #lista{display:flex;flex-direction:column;gap:10px}
 .item{display:flex;align-items:center;gap:12px;background:#f6f5ff;border:1px solid var(--linha);border-radius:18px;padding:12px 14px;animation:sobe .3s ease both}
 .avatar{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;background:linear-gradient(135deg,var(--verde2),var(--verde3));box-shadow:0 6px 14px rgba(109,40,217,.35)}
@@ -60,7 +59,7 @@ input:disabled,select:disabled{background:#efeafd;color:#4a4568;opacity:1;-webki
 #toast.mostra{transform:translate(-50%,0);opacity:1}
 @keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(max-width:520px){
-body{padding:326px 10px 175px}
+body{padding:298px 10px 175px}
 .top{left:10px;right:10px;bottom:10px;border-radius:24px;padding:16px 14px 14px}
 .relogio{font-size:40px}
 .card{border-radius:22px;padding:16px}
