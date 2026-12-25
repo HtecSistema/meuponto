@@ -34,7 +34,7 @@ body{margin:0 auto;max-width:760px;min-height:100vh;padding:144px 14px 195px;fon
 .f.full{grid-column:span 2}
 .trio{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .trio.quarteto{grid-template-columns:repeat(4,1fr)}
-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--cinza);padding-left:3px}
+label{font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:none;color:var(--cinza);padding-left:3px}
 input,select,textarea{width:100%;height:44px;min-height:44px;border:1.5px solid var(--linha);border-radius:14px;background:var(--campo);padding:3px 13px;font:inherit;font-size:13px;font-weight:600;color:#fff;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
 textarea{height:auto;min-height:56px;resize:vertical;padding:9px 13px}
@@ -60,7 +60,7 @@ input:disabled,select:disabled{background:rgba(255,255,255,.12);color:#fff;opaci
 .saida{background:linear-gradient(135deg,#a855f7,#ec4899);box-shadow:0 0 0 1px rgba(240,171,252,.55),0 10px 28px rgba(217,70,239,.60)}
 #btnZap{width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(22,163,74,.35)}
 #btnZap:disabled{opacity:.45;cursor:not-allowed}
-.usuario-nome{text-align:center;font-size:13px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#27272a;margin:18px 0 2px}
+.usuario-nome{text-align:center;font-size:13px;font-weight:900;letter-spacing:.3px;text-transform:none;color:#27272a;margin:18px 0 2px}
 .foot{text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;color:#7a7596;margin:4px 0 6px}
 #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);z-index:10004;max-width:min(92vw,480px);background:linear-gradient(135deg,#171233,#4c1d95);color:#fff;font-size:14px;font-weight:800;text-align:center;padding:14px 20px;border-radius:16px;box-shadow:0 18px 40px rgba(23,18,51,.45);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
 #toast.mostra{transform:translate(-50%,0);opacity:1}
