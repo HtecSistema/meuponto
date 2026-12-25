@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SCorF - Frequência</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="frq.css?v=24">
+<link rel="stylesheet" href="frq.css?v=25">
 </head>
 <body>
 <div id="toast"></div>
@@ -54,10 +54,11 @@
       <div class="f"><label>Fim</label><input id="horaFim" disabled></div>
       <div class="f"><label>TempoH</label><input id="tempo" disabled value="--:--"></div>
     </div>
-    <div class="f"><label>Mês</label><input id="mes" disabled></div>
-    <div class="f"><label>Ano</label><input id="ano" disabled></div>
   </div>
 </div>
+<input id="mes" type="hidden">
+<input id="ano" type="hidden">
+<div class="mes-ano"><span id="mesTexto"></span> <span id="anoTexto"></span></div>
 <div class="usuario-nome" id="usuario"></div>
 <div class="foot">SCorF - Sistema de Controle, Relatório e Frequência</div>
 <script src="frq.js"></script>
