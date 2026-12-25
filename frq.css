@@ -63,7 +63,8 @@ input:disabled,select:disabled{background:rgba(255,255,255,.12);color:#fff;opaci
 #btnZap{width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(22,163,74,.35)}
 #btnZap:disabled{opacity:.45;cursor:not-allowed}
 .tempos{display:flex;flex-wrap:wrap;gap:18px;text-align:left;font-size:12px;font-weight:800;letter-spacing:.3px;color:#71717a;margin:16px 0 2px;padding-left:3px}
-.tempos input{display:inline-block;width:auto;min-width:38px;height:auto;min-height:0;border:none;background:none;padding:0;font-size:12px;font-weight:800;color:#27272a;-webkit-text-fill-color:#27272a}
+.tempos input{display:inline-block;width:38px;min-width:0;height:auto;min-height:0;border:none;background:none;padding:0;font-size:12px;font-weight:800;color:#27272a;-webkit-text-fill-color:#27272a}
+.tempos #tempo{width:82px;min-width:0}
 .tempos #tempo{min-width:78px}
 .mes-ano{text-align:left;font-size:12px;font-weight:800;letter-spacing:.3px;color:#71717a;margin:2px 0 2px;padding-left:3px}
 .usuario-nome{text-align:left;font-size:13px;font-weight:900;letter-spacing:.3px;text-transform:none;color:#27272a;margin:2px 0 2px;padding-left:3px}
