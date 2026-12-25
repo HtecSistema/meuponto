@@ -5,35 +5,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SCorF - Frequência</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="frq.css">
+<link rel="stylesheet" href="frq.css?v=4">
 </head>
 <body>
 <div id="toast"></div>
-
 <div class="top">
   <div class="titulo">Registro de Frequência</div>
   <div class="relogio" id="relogio">--:--:--</div>
   <div class="data" id="dataHoje"></div>
 </div>
-
 <div class="card fixa">
   <div class="status" id="status">Buscando a ata de hoje...</div>
-  <div class="sec">Registro de Frequência <i id="chipAta">Ata —</i></div>
-  <div class="grid">
-    <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
-    <div class="f"><label>WhatsApp</label><input id="telefone" disabled></div>
-    <div class="f full"><label>Nome</label><input id="nome" disabled></div>
-    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
-    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
-  </div>
-  <div class="ponto">
-    <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada"></small></button>
-    <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida"></small></button>
+  <div class="sec">Registro de Frequência</div>
+  <div class="topo-grid">
+    <div class="f matricula-grande"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
+    <div class="ponto coluna">
+      <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada"></small></button>
+      <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida"></small></button>
+    </div>
   </div>
   <input id="codigo" type="hidden">
   <button id="btnZap" onclick="enviarCodigo()" disabled style="display:none">Enviar código no zap</button>
 </div>
-
+<div class="card">
+  <div class="grid">
+    <div class="f full"><label>Nome</label><input id="nome" disabled></div>
+    <div class="f full"><label>WhatsApp</label><input id="telefone" disabled></div>
+    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
+    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
+  </div>
+</div>
+<div class="card">
+  <div class="grid">
+    <div class="f full"><label>Justificativa</label>
+      <select id="justificativa">
+        <option value="">Selecione (só se precisar)</option>
+        <option value="Doente">Doente</option>
+        <option value="Estudo">Estudo</option>
+        <option value="Trabalho">Trabalho</option>
+        <option value="Outros Motivos">Outros Motivos</option>
+      </select>
+    </div>
+    <div class="f full"><label>Observações</label><textarea id="obs" rows="2" placeholder="Obs"></textarea></div>
+  </div>
+</div>
 <div class="card">
   <div class="grid">
     <div class="f"><label>Nº da ata</label><input id="numAta" disabled style="font-size:12px"></div>
@@ -47,33 +62,14 @@
     </div>
     <div class="f"><label>Mês</label><input id="mes" disabled></div>
     <div class="f"><label>Ano</label><input id="ano" disabled></div>
+    <div class="f"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
   </div>
 </div>
-
-<div class="card">
-  <div class="grid">
-    <div class="f full"><label>Justificativa</label>
-      <select id="justificativa">
-        <option value="">Selecione (só se precisar)</option>
-        <option value="Doente">Doente</option>
-        <option value="Estudo">Estudo</option>
-        <option value="Trabalho">Trabalho</option>
-        <option value="Outros Motivos">Outros Motivos</option>
-      </select>
-    </div>
-    <div class="f full"><label>Observações</label><textarea id="obs" rows="2" placeholder="Obs"></textarea></div>
-    <div class="f full"><label>Usuário</label><input id="usuario" disabled placeholder="Automático"></div>
-  </div>
-</div>
-
 <div class="card">
   <div class="sec">Registros de hoje <i id="qTotal">0</i></div>
   <div id="lista"></div>
 </div>
-
 <div class="foot">SCorF - Sistema de Controle, Relatório e Frequência</div>
-
 <script src="frq.js"></script>
-
 </body>
 </html>
