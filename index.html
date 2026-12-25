@@ -17,31 +17,29 @@
 </div>
 
 <div class="card fixa">
+  <div class="status" id="status">Buscando a ata de hoje...</div>
   <div class="sec">Registro de Frequência <i id="chipAta">Ata —</i></div>
   <div class="grid">
-    <div class="trio quarteto">
-      <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
-      <div class="f"><label>WhatsApp</label><input id="telefone" disabled></div>
-      <div class="f"><label>Nº da ata</label><input id="numAta" disabled style="font-size:12px"></div>
-      <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
-    </div>
+    <div class="f"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
+    <div class="f"><label>WhatsApp</label><input id="telefone" disabled></div>
+    <div class="f full"><label>Nome</label><input id="nome" disabled></div>
+    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
+    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
   </div>
   <div class="ponto">
     <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada"></small></button>
     <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida"></small></button>
   </div>
-  <div class="status" id="status">Buscando a ata de hoje...</div>
   <input id="codigo" type="hidden">
   <button id="btnZap" onclick="enviarCodigo()" disabled style="display:none">Enviar código no zap</button>
 </div>
 
 <div class="card">
   <div class="grid">
-    <div class="f full"><label>Nome</label><input id="nome" disabled></div>
+    <div class="f"><label>Nº da ata</label><input id="numAta" disabled style="font-size:12px"></div>
+    <div class="f"><label>Data</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
     <div class="f"><label>Congregação</label><input id="congregacao" disabled></div>
     <div class="f"><label>Tipo de reunião</label><input id="tipo" disabled></div>
-    <div class="f"><label>Função eclesiástica</label><input id="funcaoEclesiastica" disabled></div>
-    <div class="f"><label>Função na congregação</label><input id="funcaoCongregacao" disabled></div>
     <div class="trio">
       <div class="f"><label>Início</label><input id="inicio" disabled></div>
       <div class="f"><label>Fim</label><input id="horaFim" disabled></div>
