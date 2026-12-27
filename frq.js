@@ -65,9 +65,9 @@ function partesData(s){
 let modalBusca=document.createElement('div');
 modalBusca.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10005;align-items:center;justify-content:center;padding:20px';
 modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:center">🔎 Buscando ATA de Reunião</div>
+<div id="textoBusca" style="font-size:16px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:center">🔎 Buscando ATA de Reunião</div>
 <div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um Instante</div>
-<button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:18px;background:#2f7d67;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer;pointer-events:auto">OK</button>
+<button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:16px;background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;border:none;padding:14px;border-radius:13px;font-weight:900;font-size:15px;cursor:pointer;pointer-events:auto">OK</button>
 </div>`;
 document.body.appendChild(modalBusca);
 function fecharBusca(){}
@@ -76,8 +76,15 @@ let suprimirAviso=false;
 let aoFecharJanelinha=null;
 function mostrarNaJanelinha(msg){
   if(!msg||suprimirAviso)return;
-  $('textoBusca').innerHTML=msg;
-  const buscando=msg.includes('Buscando');
+  const buscando=String(msg).includes('Buscando');
+  if(String(msg).includes('<div')){
+    $('textoBusca').innerHTML=msg;
+  }else{
+    $('textoBusca').innerHTML=`<div style="border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 38px rgba(39,39,42,.18);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
+      <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 10px"></div>
+      <div style="font-size:16px;font-weight:900;line-height:1.45;color:var(--escuro);white-space:pre-line">${msg}</div>
+    </div>`;
+  }
   $('subBusca').style.display=buscando?'block':'none';
   $('btnOkBusca').style.display=buscando?'none':'block';
   modalBusca.style.display='flex';
@@ -89,10 +96,12 @@ function mostrarNaJanelinha(msg){
     },2500);
   }
 }
+
 document.addEventListener('click',e=>{
   if(e.target.id!=='btnOkBusca')return;
   modalBusca.style.display='none';
   if(aoFecharJanelinha){const f=aoFecharJanelinha;aoFecharJanelinha=null;f()}
+  else if(!$('nome').disabled&&!pessoa)$('nome').focus();
   else if(!$('mat').disabled)$('mat').focus();
 });
 let _statusTexto='';
@@ -105,7 +114,17 @@ Object.defineProperty($('status'),'innerHTML',{
   set(v){_statusTexto=String(v).replace(/<br\s*\/?>/gi,' ');mostrarNaJanelinha(_statusTexto)}
 });
 
-let todasAtas=[];
+let todasAtas=[],todasAtasGeral=[];
+let freqAta={};
+async function carregarFreqAta(){
+  freqAta={};
+  if(!ata.numAta)return;
+  try{
+    const r=await fetch(URL_SCRIPT+'?action=frequenciasata&numAta='+encodeURIComponent(ata.numAta));
+    const lista=await r.json();
+    if(Array.isArray(lista))lista.forEach(reg=>{freqAta[reg.mat]=reg});
+  }catch(e){}
+}
 let modalAta=document.createElement('div');
 modalAta.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10006;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto';
 modalAta.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;box-shadow:0 12px 30px rgba(23,53,45,.25);display:flex;flex-direction:column;max-height:calc(100dvh - 40px);box-sizing:border-box">
@@ -115,8 +134,10 @@ modalAta.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 
   <div style="text-align:center;font-size:20px;font-weight:900;line-height:1.15;color:var(--escuro);margin:7px 0 5px">Qual é a sua reunião?</div>
   <div style="text-align:center;color:#71717a;font-size:14px;font-weight:600">Toque na reunião do seu departamento</div>
 </div>
-<input id="buscaAta" type="text" placeholder="🔎 Digite nº da ata, reunião, local, data..." style="width:100%;padding:12px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;margin-bottom:12px;font-size:16px;color:#17352d;background:#fff">
+
+<input id="buscaAta" type="text" placeholder="🔎 Digite aqui sua reunião..." style="width:100%;padding:14px;box-sizing:border-box;border:2.5px solid var(--roxo);border-radius:13px;margin-bottom:12px;font-size:16px;font-weight:700;color:#17352d;background:#faf5ff;box-shadow:0 0 0 4px rgba(124,58,237,.15)">
 <div id="listaAtas" style="overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;padding-right:4px"></div>
+<button type="button" onclick="verTodasAtasAdm()" style="width:100%;margin-top:10px;background:#DC2626;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">🔒 Ver fechadas e antigas (adm)</button>
 <button type="button" onclick="modalAta.style.display='none'" style="width:100%;margin-top:10px;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Fechar</button>
 </div>`;
 document.body.appendChild(modalAta);
@@ -124,6 +145,7 @@ document.body.appendChild(modalAta);
 function selecionarAta(a){
   const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   ata=a;
+  carregarFreqAta();
   if(EH_PC)localStorage.setItem('scorfAtaPC',JSON.stringify(a));
   modalAta.style.display='none';
   const p=partesData(ata.dataAta);
@@ -137,35 +159,22 @@ function selecionarAta(a){
   $('inicio').value=ata.horaIni||'';
   if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
   $('usuario').textContent=ata.usuario||'';
-$('status').textContent=`
-<div style="position:relative;overflow:hidden;border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 38px rgba(39,39,42,.18);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
-  <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 9px"></div>
+  $('congregacao').value=ata.congregacao||'';
+  $('status').textContent=`
+<div style="position:relative;overflow:hidden;border-radius:22px;padding:8px 14px;color:#27272a;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 38px rgba(39,39,42,.18);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
+  <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 5px"></div>
   <div style="text-align:center;font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--roxo)">✅ REUNIÃO SELECIONADA</div>
-  <div style="text-align:center;font-size:20px;font-weight:900;line-height:1.15;color:var(--escuro);margin:7px 0 5px">📌 ${ata.tipo}</div>
-  <div style="font-size:15px">
-    <div style="display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid rgba(39,39,42,.10)"><span style="color:#71717a;font-weight:700">📅 Data</span><b>${p.texto}</b></div>
-    <div style="display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid rgba(39,39,42,.10)"><span style="color:#71717a;font-weight:700">🕐 Horário</span><b>${ata.horaIni||''} às ${ata.horaFim||''}</b></div>
-    <div style="display:flex;justify-content:space-between;padding:10px 4px 4px"><span style="color:#71717a;font-weight:700">📋 Ata nº</span><b>${ata.numAta}</b></div>
+  <div style="text-align:center;font-size:17px;font-weight:900;line-height:1.15;color:var(--escuro);margin:3px 0 2px">📌 ${ata.tipo}</div>
+  <div style="font-size:13px">
+    <div style="display:flex;justify-content:space-between;padding:3px 4px;border-bottom:1px solid rgba(39,39,42,.10)"><span style="color:#71717a;font-weight:700">📅 Data</span><b>${p.texto}</b></div>
+    <div style="display:flex;justify-content:space-between;padding:3px 4px;border-bottom:1px solid rgba(39,39,42,.10)"><span style="color:#71717a;font-weight:700">🕐 Horário</span><b>${ata.horaIni||''} às ${ata.horaFim||''}</b></div>
+    <div style="display:flex;justify-content:space-between;padding:3px 4px 1px"><span style="color:#71717a;font-weight:700">📋 Ata nº</span><b>${ata.numAta}</b></div>
   </div>
 </div>
-<div style="text-align:center;margin-top:10px;font-weight:900;color:var(--escuro)">Informe sua matrícula<br><span style="font-weight:600;color:#7a7596;font-size:14px">para registrar a frequência</span></div>
-<input id="matModal" type="text" inputmode="numeric" maxlength="5" placeholder="00000" style="width:100%;margin-top:12px;padding:14px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;font-size:22px;font-weight:900;text-align:center;letter-spacing:4px;color:#17352d;background:#fff">`;
+<div style="text-align:center;margin-top:6px;font-weight:900;color:var(--escuro)">Informe sua matrícula<br><span style="font-weight:600;color:#7a7596;font-size:13px">para registrar a frequência</span></div>`;
   if($('mat').value.length===5)buscarMatricula();
-  const matModal=document.getElementById('matModal');
-  if(matModal){
-    matModal.addEventListener('input',()=>{
-      matModal.value=matModal.value.replace(/\D/g,'').slice(0,5);
-      $('mat').value=matModal.value;
-      $('mat').dispatchEvent(new Event('input'));
-      if(matModal.value.length===5){
-        modalBusca.style.display='none';
-        completarMatricula();
-        if(!$('btnEntrada').disabled)$('btnEntrada').focus();
-      }
-    });
-    if(modalBusca.style.display==='flex')setTimeout(()=>matModal.focus(),100);
-  }
 }
+
 
 function mostrarCardsAta(lista){
   const caixa=document.getElementById('listaAtas');
@@ -183,9 +192,9 @@ function mostrarCardsAta(lista){
     let card=document.createElement('button');
     card.type='button';
     card.style.cssText='display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:0 10px 24px rgba(39,39,42,.12);background:radial-gradient(260px 260px at 0% 110%,rgba(250,204,21,.45),rgba(253,224,71,.20) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)';
-    card.innerHTML='<b style="color:#17352d;font-size:16px">'+(a.tipo||'Reunião')+'</b>'
-      +'<span style="display:block;color:#61766a;font-size:14px;margin-top:4px">🕐 '+(a.horaIni||'')+' às '+(a.horaFim||'')+' • '+p.texto+'</span>'
-      +'<span style="display:block;color:#61766a;font-size:14px;margin-top:2px">📍 '+(a.congregacao||'')+(a.respReuniao?' • Resp. '+a.respReuniao:'')+'</span>';
+    card.innerHTML='<b style="color:#17352d;font-size:13px">'+(a.tipo||'Reunião')+'</b>'
+      +'<span style="display:block;color:#61766a;font-size:12px;margin-top:4px">🕐 '+(a.horaIni||'')+' às '+(a.horaFim||'')+' • '+p.texto+'</span>'
+      +'<span style="display:block;color:#61766a;font-size:12px;margin-top:2px">📍 '+(a.congregacao||'')+(a.respReuniao?' • Resp. '+a.respReuniao:'')+'</span>';
     card.onclick=()=>selecionarAta(a);
     caixa.appendChild(card);
   });
@@ -207,7 +216,8 @@ async function carregarAta(dataAlvo){
     try{lista=JSON.parse(texto)}
     catch(e){$('status').textContent='⚠️ O script não devolveu JSON: '+texto.slice(0, 140);return}
     if(!Array.isArray(lista)){$('status').textContent='⚠️ Resposta inesperada: '+texto.slice(0, 140);return}
-    const validas=lista.filter(a=>a&&String(a.numAta||'').trim()!=='');
+    todasAtasGeral=lista.filter(a=>a&&String(a.numAta||'').trim()!=='');
+    const validas=todasAtasGeral.filter(a=>String(a.fechada||'').trim().toUpperCase()!=='FECHADA');
     if(dataAlvo){
       const achadas=validas.filter(a=>partesData(a.dataAta).texto===dataAlvo);
       if(achadas.length===1){selecionarAta(achadas[0]);return}
@@ -223,6 +233,51 @@ async function carregarAta(dataAlvo){
     modalAta.style.display='flex';
   }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
 }
+
+let modalSenhaTodas=document.createElement('div');
+modalSenhaTodas.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10008;align-items:center;justify-content:center;padding:20px';
+modalSenhaTodas.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
+<div style="border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 38px rgba(39,39,42,.18);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
+  <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 9px"></div>
+  <div style="font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--roxo)">🔒 ÁREA DO ADMINISTRADOR</div>
+  <div style="font-size:19px;font-weight:900;color:var(--escuro);margin:7px 0 4px">Ver fechadas e antigas</div>
+  <div style="font-size:14px;color:#71717a;font-weight:600">Digite a senha do adm pra liberar todas as atas</div>
+</div>
+<input type="password" id="senhaTodas" placeholder="Digite a senha do adm" autocomplete="off" style="text-align:center;width:100%;padding:14px;box-sizing:border-box;margin-top:14px;border:2.5px solid var(--roxo);border-radius:13px;font-size:16px;font-weight:700;color:#17352d;background:#faf5ff;box-shadow:0 0 0 4px rgba(124,58,237,.15)">
+<div id="erroSenhaTodas" style="display:none;color:#DC2626;font-weight:800;font-size:13px;margin-top:10px">Senha incorreta</div>
+<div style="display:flex;gap:10px;margin-top:16px">
+<button type="button" id="btnCancelarTodas" style="flex:1;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Cancelar</button>
+<button type="button" id="btnConfirmarTodas" style="flex:1;background:#DC2626;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Liberar</button>
+</div></div>`;
+document.body.appendChild(modalSenhaTodas);
+
+function verTodasAtasAdm(){
+  $('senhaTodas').value='';$('erroSenhaTodas').style.display='none';
+  modalSenhaTodas.style.display='flex';
+  setTimeout(()=>$('senhaTodas').focus(),100);
+}
+$('btnCancelarTodas').onclick=()=>modalSenhaTodas.style.display='none';
+$('senhaTodas').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnConfirmarTodas').click()});
+$('btnConfirmarTodas').onclick=async()=>{
+  const senha=$('senhaTodas').value.trim();
+  if(!senha)return;
+  const btn=$('btnConfirmarTodas');btn.disabled=true;btn.textContent='⏳ Conferindo...';
+  try{
+    const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'validarSenhaAdm',senha})});
+    const d=await r.json();
+    if(!d.ok)throw new Error('Senha do adm incorreta');
+    modalSenhaTodas.style.display='none';
+    todasAtas=todasAtasGeral.slice().reverse();
+    document.getElementById('buscaAta').value='';
+    mostrarCardsAta(todasAtas);
+    toast('🔓 Todas as atas liberadas');
+  }catch(e){
+    $('erroSenhaTodas').textContent=e.message;$('erroSenhaTodas').style.display='block';
+    $('senhaTodas').value='';$('senhaTodas').focus();
+  }
+  btn.disabled=false;btn.textContent='Liberar';
+};
+
 let ataSalva=null;
 try{ataSalva=JSON.parse(localStorage.getItem('scorfAtaPC')||'null')}catch(e){}
 if(EH_PC&&ataSalva&&ataSalva.numAta){
@@ -237,6 +292,8 @@ $('data').addEventListener('change',()=>{
   if(p.texto)carregarAta(p.texto);
 });
 
+
+
 function buscarMatricula(){
   $('status').classList.remove('piscando');
   const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
@@ -246,7 +303,7 @@ function buscarMatricula(){
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
   $('nome').disabled=!!pessoa;
-  $('congregacao').value=pessoa?pessoa.congregacao:'';
+  $('congUsuario').textContent=pessoa?pessoa.congregacao:'';
   $('telefone').textContent=pessoa?pessoa.telefone:'';
   $('funcaoEclesiastica').textContent=pessoa?pessoa.funcaoEclesiastica:'';
   $('funcaoCongregacao').textContent=pessoa?pessoa.funcaoCongregacao:'';
@@ -258,7 +315,7 @@ function buscarMatricula(){
   $('btnZap').disabled=!(pessoa&&pessoa.telefone);
   if(!pessoa){
     if($('mat').value.length===5){
-      $('status').textContent=cadastro.length?'⚠️ Matrícula '+$('mat').value+' não encontrada. Pesquise pelo nome abaixo.':'⏳ Aguarde, baixando o cadastro...';
+            $('status').textContent=cadastro.length?'⚠️ Matrícula '+$('mat').value+' não encontrada\nPor gentileza, pesquise pelo nome':'⏳ Aguarde, baixando o cadastro...';
       $('nome').disabled=false;$('nome').focus();
     }
     return;
@@ -279,17 +336,30 @@ function completarMatricula(){
   $('mat').value=v.padStart(5,'0');
   buscarMatricula();
 }
+
 $('mat').addEventListener('input',()=>{
   $('mat').value=$('mat').value.replace(/\D/g,'').slice(0, 5);
   pessoa=null;matAtual='';codigoGerado='';$('codigo').value='';
-  $('nome').value='';$('congregacao').value='';
+  $('nome').value='';$('congUsuario').textContent='';
   $('telefone').textContent='';
   $('funcaoEclesiastica').textContent='';
   $('funcaoCongregacao').textContent='';
   $('btnZap').disabled=true;
   $('btnEntrada').disabled=true;
   $('btnSaida').disabled=true;
+  const v=$('mat').value;
+  if(!v)return;
+  const achado=cadastro.find(p=>Number(p.matricula)===Number(v));
+  if(achado){
+    $('nome').value=achado.nome||'';
+    $('congUsuario').textContent=achado.congregacao||'';
+    $('telefone').textContent=achado.telefone||'';
+    $('funcaoEclesiastica').textContent=achado.funcaoEclesiastica||achado.funcao||'';
+    $('funcaoCongregacao').textContent=achado.funcaoCongregacao||'';
+  }
+  if(v.length===5)buscarMatricula();
 });
+
 $('mat').addEventListener('blur',()=>{
   if($('mat').value&&Number($('mat').value)>0)completarMatricula();
 });
@@ -340,6 +410,11 @@ function guardarPendentes(f){localStorage.setItem('scorfPendentes',JSON.stringif
 async function enviarFrequencia(dados){
   const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados)});
   const d=await r.json();
+  if(d.jaRegistrado){
+    $('status').textContent='⚠️ '+(d.nome||'Matrícula '+dados.mat)+' (mat. '+dados.mat+') já está registrado na ata nº '+dados.numAta+'.\nEntrada: '+(d.entrada||'-')+(d.saida?' • Saída: '+d.saida:'');
+    toast('⚠️ Já registrado na ata '+dados.numAta+': mat. '+dados.mat);
+    const e=new Error(d.mensagem||'já registrada');e.jaRegistrado=true;throw e;
+  }
   if(!d.ok)throw new Error(d.erro||'erro na planilha');
 }
 
@@ -348,7 +423,7 @@ function limparPessoa(){
   $('mat').value='';$('mat').disabled=false;
   $('nome').value='';$('nome').disabled=true;
   $('telefone').textContent='';
-  $('congregacao').value='';
+  $('congUsuario').textContent='';
   $('funcaoEclesiastica').textContent='';
   $('funcaoCongregacao').textContent='';
   $('justificativa').value='';$('obs').value='';
@@ -361,29 +436,34 @@ function limparPessoa(){
   $('mat').focus();
 }
 
-async function salvarNaPlanilha(){
+let filaEnvio=Promise.resolve();
+function salvarNaPlanilha(){
   if(!aberto)return;
-  const dados={action:'registrarFrequencia',...aberto,justificativa:$('justificativa').value,obs:$('obs').value};
-  try{
-    await enviarFrequencia(dados);
-    mostrarFreq(true);
-    toast('✅ Salvo em dados');
-    if(EH_PC)setTimeout(limparPessoa,1200);
-  }catch(e){
-    const f=pendentes().filter(p=>!(p.numAta===dados.numAta&&p.mat===dados.mat));
-    f.push(dados);guardarPendentes(f);
-    mostrarFreq(false);
-    toast('📴 Sem internet. Vai sincronizar depois');
-  }
-}
+  const dados={action:'registrarFrequencia',...aberto,localReuniao:ata.congregacao||'',horaFim:ata.horaFim||'',justificativa:$('justificativa').value,obs:$('obs').value};
 
+  freqAta[dados.mat]={mat:dados.mat,nome:dados.nome,entrada:hora(new Date(dados.entrada)),saida:dados.saida?hora(new Date(dados.saida)):'',tempo:dados.tempo||'',justificativa:dados.justificativa||'',obs:dados.obs||''};
+
+  mostrarFreq(true);
+  toast('✅ Registrado');
+  if(EH_PC)setTimeout(limparPessoa,300);
+  filaEnvio=filaEnvio.then(async()=>{
+    try{
+ await enviarFrequencia(dados);
+    }catch(e){
+      if(e.jaRegistrado)return;
+      const f=pendentes().filter(p=>!(p.numAta===dados.numAta&&p.mat===dados.mat&&p.saida===dados.saida));
+      f.push(dados);guardarPendentes(f);
+      toast('📴 Um registro ficou pendente, vai sincronizar depois');
+    }
+  });
+}
 
 async function sincronizarPendentes(){
   let f=pendentes();
   if(!f.length||!navigator.onLine)return;
   const restou=[];
   for(const dados of f){
-    try{await enviarFrequencia(dados)}catch(e){restou.push(dados)}
+try{await enviarFrequencia(dados)}catch(e){if(!e.jaRegistrado)restou.push(dados)}
   }
   guardarPendentes(restou);
   if(f.length>restou.length)toast('✅ '+(f.length-restou.length)+' registro(s) sincronizado(s)');
@@ -395,9 +475,13 @@ async function verificarFrequencia(){
   if(!pessoa||!ata.numAta)return;
   const mat=$('mat').value;
   try{
-    const r=await fetch(URL_SCRIPT+'?action=frequencia&numAta='+encodeURIComponent(ata.numAta)+'&mat='+mat);
-    const reg=await r.json();
-    if(mat!==$('mat').value)return;
+    let reg=freqAta[mat]||null;
+    if(!reg){
+      const r=await fetch(URL_SCRIPT+'?action=frequencia&numAta='+encodeURIComponent(ata.numAta)+'&mat='+mat);
+      reg=await r.json();
+      if(reg)freqAta[mat]=reg;
+    }
+      if(mat!==$('mat').value)return;
     if(!reg){$('justificativa').value='';$('obs').value='';$('tempo').value='';mostrarFreq(false);return}
     if(reg.saida){
     mostrarFreq(true);
@@ -412,7 +496,7 @@ async function verificarFrequencia(){
         $('status').classList.remove('piscando');
         document.getElementById('btnAlterar').style.display='block';
       }else{
-        $('status').textContent='⚠️ '+reg.nome+' já fez entrada e saída nesta ata.';
+        $('status').textContent='⚠️ '+reg.nome+' (mat. '+mat+') já fez entrada e saída na ata nº '+ata.numAta+'.';
         $('status').classList.add('piscando');
       }
       return;
@@ -423,11 +507,11 @@ async function verificarFrequencia(){
       const [h,m]=reg.entrada.split(':').map(Number);
       const d=new Date();d.setHours(h,m,0,0);
 
-      aberto={mat,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10)}
+      aberto={mat,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,localReuniao:ata.congregacao||'',mes:$('mes').value,ano:$('ano').value,entrada:d.toISOString(),saida:'',tempo:'',horas:'',data:d.toISOString().slice(0,10)}
       $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('btnZap').disabled=true;$('codigo').disabled=true;
       $('horaEntrada').textContent='registrada às '+reg.entrada;
       $('horaSaida').textContent='toque ao sair';
-      $('status').textContent='👋 '+pessoa.nome.split(' ')[0]+', entrada de '+reg.entrada+' recuperada. Toque em SAÍDA ao sair.';
+      $('status').textContent='⚠️ '+pessoa.nome+' (mat. '+mat+') já está registrado na ata nº '+ata.numAta+'. Entrada às '+reg.entrada+'. Toque em SAÍDA ao sair.';
     }
   }catch(e){}
 }
@@ -436,6 +520,11 @@ async function registrar(tipo){
   if(tipo==='entrada'){suprimirAviso=true;completarMatricula();suprimirAviso=false}
   if(!ata.numAta){toast('⚠️ Sem ata carregada, não dá pra registrar');return}
   if(!pessoa){toast('⚠️ Matrícula não encontrada');$('mat').focus();return}
+  if(tipo==='entrada'&&freqAta[$('mat').value]){
+    const reg=freqAta[$('mat').value];
+    $('status').textContent='⚠️ '+reg.nome+' (mat. '+$('mat').value+') já está registrado na ata nº '+ata.numAta+'.\nEntrada: '+reg.entrada+(reg.saida?' • Saída: '+reg.saida:'');
+    return;
+  }
   if($('justificativa').value==='Outros Motivos'&&!$('obs').value.trim()){
     toast('⚠️ Outros Motivos: Por gentileza, justifique em Observações');
     $('status').textContent='⚠️ Outros Motivos precisa de justificativa em Observações.';
@@ -613,7 +702,7 @@ $('btnConfirmarAdmFim').onclick=async()=>{
   const agora=new Date();
   try{
     const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action:'registrarAposFinal',senha,mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:$('justificativa').value,obs:$('obs').value})});
+body:JSON.stringify({action:'registrarAposFinal',senha,mat:$('mat').value,...pessoa,tipo:ata.tipo,numAta:ata.numAta,inicio:ata.horaIni,usuario:ata.usuario,localReuniao:ata.congregacao||'',horaFim:ata.horaFim||'',mes:$('mes').value,ano:$('ano').value,entrada:agora.toISOString(),saida:agora.toISOString(),tempo:'00:00',horas:'0,00',data:agora.toISOString().slice(0,10),justificativa:$('justificativa').value,obs:$('obs').value})});
     const d=await r.json();
     if(!d.ok)throw new Error(d.erro||'erro');
     modalFim.style.display='none';btnLiberarFim.style.display='none';
@@ -856,7 +945,7 @@ function limparTela(){
   pessoa=null;aberto=null;matAtual='';codigoGerado='';ata={};
   const limpa=id=>{const el=document.getElementById(id);if(el){if('value' in el)el.value='';else el.textContent=''}};
   ['numAta','data','mes','ano','mesTexto','anoTexto','tipo','inicio','horaFim','usuario',
-   'mat','nome','telefone','congregacao','local','localReuniao','endCong',
+   'mat','nome','telefone','congregacao','congUsuario','local','localReuniao','endCong',
    'funcaoEclesiastica','funcaoCongregacao','justificativa','obs','codigo'].forEach(limpa);
   $('tempo').value='--:--';
   $('mat').disabled=false;
