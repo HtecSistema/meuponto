@@ -3,6 +3,7 @@ const URL_SCRIPT='https://script.google.com/macros/s/AKfycbx1LmuCxotQM3ePfHKDHm6
 const URL_CADASTRO='https://script.google.com/macros/s/AKfycbzd_hobzlk6pb1cfdq-cZlmUDUJKzd67NgYOqTVt9fAy7YvTppf4c-Dsh1PFwVVUYCWMQ/exec';
 let registros=[],aberto=null,pessoa=null,ata={},cadastro=[],codigoGerado='',matAtual='';
 const USAR_CODIGO=false;
+const EH_PC=window.matchMedia('(min-width:769px) and (pointer:fine)').matches;
 localStorage.removeItem('scorfFrequencia');
 
 fetch(URL_CADASTRO).then(r=>r.json()).then(d=>{cadastro=d}).catch(e=>{$('status').textContent='⚠️ Erro ao baixar cadastro: '+e.message});
@@ -63,7 +64,7 @@ function partesData(s){
 
 let modalBusca=document.createElement('div');
 modalBusca.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10005;align-items:center;justify-content:center;padding:20px';
-modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:28px 24px;max-width:320px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
+modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
 <div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:left">🔎 Buscando ata...</div>
 <div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um instante</div>
 <button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:18px;background:#2f7d67;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer;pointer-events:auto">OK</button>
@@ -119,6 +120,7 @@ document.body.appendChild(modalAta);
 function selecionarAta(a){
   const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   ata=a;
+  if(EH_PC)localStorage.setItem('scorfAtaPC',JSON.stringify(a));
   modalAta.style.display='none';
   const p=partesData(ata.dataAta);
   $('numAta').value=ata.numAta;
@@ -131,7 +133,18 @@ function selecionarAta(a){
   $('inicio').value=ata.horaIni||'';
   if(document.getElementById('horaFim'))$('horaFim').value=ata.horaFim||'';
   $('usuario').textContent=ata.usuario||'';
-  $('status').textContent='------------------------------\nReunião selecionada\n------------------------------\nReunião: <span style="color:#DC2626">'+ata.tipo+'</span>\nData da reunião: <span style="color:#DC2626">'+p.texto+'</span>\nNúmero da Ata: <span style="color:#DC2626">'+ata.numAta+'</span>\n------------------------------\nInforme sua matrícula para Frequência';
+$('status').textContent=`
+<div style="position:relative;overflow:hidden;border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 38px rgba(39,39,42,.18);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
+  <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 9px"></div>
+  <div style="text-align:center;font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--roxo)">✅ REUNIÃO SELECIONADA</div>
+  <div style="text-align:center;font-size:20px;font-weight:900;line-height:1.15;color:var(--escuro);margin:7px 0 5px">📌 ${ata.tipo}</div>
+  <div style="font-size:15px">
+    <div style="display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid rgba(39,39,42,.10)"><span style="color:#71717a;font-weight:700">📅 Data</span><b>${p.texto}</b></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid rgba(39,39,42,.10)"><span style="color:#71717a;font-weight:700">🕐 Horário</span><b>${ata.horaIni||''} às ${ata.horaFim||''}</b></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 4px 4px"><span style="color:#71717a;font-weight:700">📋 Ata nº</span><b>${ata.numAta}</b></div>
+  </div>
+</div>
+<div style="text-align:center;margin-top:10px;font-weight:900;color:var(--escuro)">Informe sua matrícula<br><span style="font-weight:600;color:#7a7596;font-size:14px">para registrar a frequência</span></div>`;
   if($('mat').value.length===5)buscarMatricula();
 }
 
@@ -191,8 +204,15 @@ async function carregarAta(dataAlvo){
     modalAta.style.display='flex';
   }catch(e){$('status').textContent='⚠️ Erro na busca: '+e.message}
 }
-carregarAta();
-
+let ataSalva=null;
+try{ataSalva=JSON.parse(localStorage.getItem('scorfAtaPC')||'null')}catch(e){}
+if(EH_PC&&ataSalva&&ataSalva.numAta){
+  suprimirAviso=true;
+  selecionarAta(ataSalva);
+  suprimirAviso=false;
+}else{
+  carregarAta();
+}
 $('data').addEventListener('change',()=>{
   const p=partesData($('data').value.trim());
   if(p.texto)carregarAta(p.texto);
@@ -217,7 +237,6 @@ function buscarMatricula(){
   }
   $('btnZap').disabled=!(pessoa&&pessoa.telefone);
   if(pessoa&&!pessoa.telefone)$('status').textContent='⚠️ '+pessoa.nome+' sem telefone no cadastro';
-  else if(pessoa)$('status').textContent='Olá, '+pessoa.nome.split(' ')[0]+'. Toque em ENVIAR CÓDIGO NO ZAP.';
    else if($('mat').value.length===5){
     $('status').textContent='⚠️ Matrícula '+$('mat').value+' não encontrada. Pesquise pelo nome abaixo.';
     $('nome').disabled=false;$('nome').value='';$('nome').focus();
@@ -228,7 +247,6 @@ function buscarMatricula(){
     $('codigo').disabled=true;
     $('btnEntrada').disabled=false;
     $('horaEntrada').textContent='toque para registrar';
-    $('status').textContent='Olá, '+pessoa.nome.split(' ')[0]+'. Pode registrar a sua ENTRADA.';
   }
   if(pessoa)verificarFrequencia();
 }
@@ -236,6 +254,7 @@ function buscarMatricula(){
 function completarMatricula(){
   const v=$('mat').value.replace(/\D/g,'').slice(0, 5);
   if(!v||Number(v)===0)return;
+  if(v.padStart(5,'0')===matAtual&&pessoa)return;
   $('mat').value=v.padStart(5,'0');
   buscarMatricula();
 }
@@ -251,8 +270,9 @@ $('mat').addEventListener('input',()=>{
   $('btnSaida').disabled=true;
 });
 $('mat').addEventListener('blur',()=>{
-  if($('mat').value.length===5&&Number($('mat').value)>0)buscarMatricula();
+  if($('mat').value&&Number($('mat').value)>0)completarMatricula();
 });
+
 $('mat').addEventListener('keydown',e=>{
   if(e.key==='Enter')$('mat').blur();
 });
@@ -580,3 +600,39 @@ $('btnOkAviso').onclick=async()=>{
   }catch(e){}
   window.open('https://wa.me/5591986032155?text='+encodeURIComponent(msgAviso),'_blank');
 };
+
+if(EH_PC){
+  let modalEncerrar=document.createElement('div');
+  modalEncerrar.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10007;align-items:center;justify-content:center;padding:20px';
+  modalEncerrar.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
+  <div style="border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
+    <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 9px"></div>
+    <div style="font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--roxo)">🔒 ENCERRAR ATA</div>
+    <div style="font-size:18px;font-weight:900;color:var(--escuro);margin:8px 0 4px">Encerrar a ata atual?</div>
+    <div style="font-size:14px;color:#71717a;font-weight:600">Depois disso vai abrir a lista pra escolher outra reunião.</div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <button type="button" id="btnCancelarEncerrar" style="flex:1;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Cancelar</button>
+    <button type="button" id="btnConfirmarEncerrar" style="flex:1;background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Encerrar</button>
+  </div></div>`;
+  document.body.appendChild(modalEncerrar);
+
+  let btnEncerrar=document.createElement('button');
+  btnEncerrar.type='button';
+  btnEncerrar.textContent='🔒 Encerrar ata';
+  btnEncerrar.style.cssText='position:fixed;top:12px;right:12px;z-index:60;background:#DC2626;color:#fff;border:none;padding:11px 16px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(220,38,38,.4)';
+  btnEncerrar.onclick=()=>{modalEncerrar.style.display='flex'};
+  document.body.appendChild(btnEncerrar);
+
+  $('btnCancelarEncerrar').onclick=()=>{modalEncerrar.style.display='none'};
+  $('btnConfirmarEncerrar').onclick=async()=>{
+    const btn=$('btnConfirmarEncerrar');
+    btn.disabled=true;btn.textContent='⏳ Encerrando...';
+    try{
+      await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'encerrarAta',numAta:ata.numAta,fechada:'SIM'})});
+    }catch(e){}
+    localStorage.removeItem('scorfAtaPC');
+    location.reload();
+  };
+}
