@@ -16,20 +16,27 @@
 </div>
 <div class="card fixa">
   <div id="status" style="display:none"></div>
-  <div class="topo-grid">
-    <div class="f matricula-grande"><label>Matrícula</label><input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000"></div>
-    <div class="ponto coluna">
-      <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled>Entrada<small id="horaEntrada"></small></button>
-      <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled>Saída<small id="horaSaida"></small></button>
-    </div>
+  <div class="ponto" style="display:flex;gap:8px">
+    <button class="entrada" id="btnEntrada" onclick="registrar('entrada')" disabled style="flex:1.2">Entrada<small id="horaEntrada"></small></button>
+    <button id="btnLimpar" type="button" onclick="limparTela()" style="flex:.9">🧹 Limpar<small>tela</small></button>
+    <button id="btnEncerrar" type="button" style="flex:.9">🔒 Encerrar<small>ata</small></button>
+    <button class="saida" id="btnSaida" onclick="registrar('saida')" disabled style="flex:1.2">Saída<small id="horaSaida"></small></button>
   </div>
   <input id="codigo" type="hidden">
   <button id="btnZap" onclick="enviarCodigo()" disabled style="display:none">Enviar código no zap</button>
 </div>
 <div class="card">
-  <div class="sec">Dados do membro</div>
   <div class="grid">
-    <div class="f full"><div class="label-linha"><label>Nome</label><span class="zap-label" id="telefone"></span></div><input id="nome" disabled></div>
+    <div class="f full" style="display:flex;flex-direction:row;gap:10px;align-items:flex-end">
+      <div style="flex:0 0 84px">
+        <label>Matrícula</label>
+        <input id="mat" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00000" style="width:100%;box-sizing:border-box;text-align:center;font-weight:900;letter-spacing:1px;font-size:16px;padding-left:4px;padding-right:4px">
+      </div>
+      <div style="flex:1;min-width:0">
+        <div class="label-linha"><label>Nome <span id="freqStatus"></span></label><span class="zap-label" id="telefone"></span></div>
+        <input id="nome" disabled style="width:100%;box-sizing:border-box">
+      </div>
+    </div>
     <div class="f full"><div class="label-linha"><label>Justificar Ausencia</label><span class="zap-label" id="funcaoEclesiastica"></span></div>
       <select id="justificativa">
         <option value="">Selecione (só se precisar)</option>
@@ -43,7 +50,6 @@
   </div>
 </div>
 <div class="card">
-  <div class="sec">Dados da ata</div>
   <div class="grid">
     <div class="f"><label>Nº Ata</label><input id="numAta" disabled style="font-size:12px"></div>
     <div class="f"><label>Data Ata</label><input id="data" inputmode="numeric" placeholder="23/12/2026"></div>
