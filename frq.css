@@ -1,6 +1,6 @@
 :root{--roxo:#6d28d9;--azul:#2563eb;--rosa:#db2777;--escuro:#171233;--texto:#fff;--cinza:rgba(255,255,255,.72);--linha:rgba(255,255,255,.28);--campo:rgba(255,255,255,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0 auto;max-width:760px;min-height:100vh;padding:144px 14px 195px;font-family:Inter,system-ui,-apple-system,Arial,sans-serif;color:var(--texto);background:radial-gradient(700px 420px at 0% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(700px 420px at 100% 8%,rgba(37,99,235,.30),transparent 60%),radial-gradient(650px 500px at 50% 105%,rgba(219,39,119,.16),transparent 60%),linear-gradient(180deg,#f4f2ff,#e8e5fb);background-attachment:fixed}
+body{margin:0 auto;max-width:760px;min-height:100vh;padding:120px 14px 195px;font-family:Inter,system-ui,-apple-system,Arial,sans-serif;color:var(--texto);background:radial-gradient(700px 420px at 0% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(700px 420px at 100% 8%,rgba(37,99,235,.30),transparent 60%),radial-gradient(650px 500px at 50% 105%,rgba(219,39,119,.16),transparent 60%),linear-gradient(180deg,#f4f2ff,#e8e5fb);background-attachment:fixed}
 .top{position:fixed;left:14px;right:14px;bottom:12px;z-index:50;max-width:732px;margin-inline:auto;text-align:center;color:#fff;padding:20px 18px 18px;border-radius:30px;overflow:hidden;background:linear-gradient(120deg,#101014,#26262e,#3a3a46,#26262e,#101014);background-size:220% 220%;animation:fundo 9s ease infinite;box-shadow:0 24px 50px rgba(16,16,20,.45);border:1px solid rgba(255,255,255,.18)}
 @keyframes fundo{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .top:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);left:-120px;bottom:-220px;animation:flutua 6s ease-in-out infinite;pointer-events:none}
@@ -72,7 +72,7 @@ input:disabled,select:disabled{background:rgba(255,255,255,.12);color:#fff;opaci
 #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);z-index:10004;max-width:min(92vw,480px);background:linear-gradient(135deg,#171233,#4c1d95);color:#fff;font-size:14px;font-weight:800;text-align:center;padding:14px 20px;border-radius:16px;box-shadow:0 18px 40px rgba(23,18,51,.45);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
 #toast.mostra{transform:translate(-50%,0);opacity:1}
 @keyframes sobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:480px){
+@media(max-width:416px){
 body{padding:140px 10px 175px}
 .top{left:10px;right:10px;bottom:10px;border-radius:24px;padding:16px 14px 14px}
 .relogio{font-size:40px}
