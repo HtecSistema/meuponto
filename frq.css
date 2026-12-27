@@ -104,3 +104,5 @@ textarea{font-size:15px;padding:8px 12px}
 #freqStatus.ok{color:#16a34a}
 #freqStatus.erro{color:#DC2626;animation:pisca .7s step-start infinite}
 @keyframes pisca{50%{opacity:0}}
+#buscaAta::placeholder{color:#7a7596;opacity:1;font-weight:600}
+#buscaAta{color:#17352d;-webkit-text-fill-color:#17352d}
