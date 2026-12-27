@@ -65,7 +65,7 @@ function partesData(s){
 let modalBusca=document.createElement('div');
 modalBusca.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10005;align-items:center;justify-content:center;padding:20px';
 modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:left">🔎 Buscando ATA de reunião...</div>
+<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:center">🔎 Buscando ATA de reunião...</div>
 <div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um instante</div>
 <button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:18px;background:#2f7d67;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer;pointer-events:auto">OK</button>
 </div>`;
@@ -604,35 +604,82 @@ $('btnOkAviso').onclick=async()=>{
 if(EH_PC){
   let modalEncerrar=document.createElement('div');
   modalEncerrar.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10007;align-items:center;justify-content:center;padding:20px';
-  modalEncerrar.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
+  modalEncerrar.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25);max-height:90vh;overflow-y:auto">
   <div style="border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)">
     <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 9px"></div>
     <div style="font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--roxo)">🔒 ENCERRAR ATA</div>
-    <div style="font-size:18px;font-weight:900;color:var(--escuro);margin:8px 0 4px">Encerrar a ata atual?</div>
-    <div style="font-size:14px;color:#71717a;font-weight:600">Depois disso vai abrir a lista pra escolher outra reunião.</div>
+    <div id="tituloEncerrar" style="font-size:18px;font-weight:900;color:var(--escuro);margin:8px 0 4px">Encerrar a ata atual?</div>
+    <div id="textoEncerrar" style="font-size:14px;color:#71717a;font-weight:600">Depois disso vai abrir a lista pra escolher outra reunião.</div>
   </div>
-  <div style="display:flex;gap:10px;margin-top:14px">
+  <div id="listaPendentes" style="text-align:left;margin-top:12px"></div>
+  <button type="button" id="btnFecharPendentes" style="display:none;width:100%;margin-top:12px;background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Dar saída nos selecionados e encerrar</button>
+  <div style="display:flex;gap:10px;margin-top:10px">
     <button type="button" id="btnCancelarEncerrar" style="flex:1;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Cancelar</button>
-    <button type="button" id="btnConfirmarEncerrar" style="flex:1;background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Encerrar</button>
+    <button type="button" id="btnConfirmarEncerrar" style="flex:1;background:#DC2626;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Encerrar</button>
   </div></div>`;
   document.body.appendChild(modalEncerrar);
+
+  async function postAcao(dados){
+    const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados)});
+    return r.json();
+  }
+  async function encerrarFinal(btn){
+    btn.disabled=true;btn.textContent='⏳ Encerrando...';
+    try{await postAcao({action:'encerrarAta',numAta:ata.numAta,fechada:'FECHADA'})}catch(e){}
+    localStorage.removeItem('scorfAtaPC');
+    location.reload();
+  }
 
   let btnEncerrar=document.createElement('button');
   btnEncerrar.type='button';
   btnEncerrar.textContent='🔒 Encerrar ata';
   btnEncerrar.style.cssText='position:fixed;top:12px;right:12px;z-index:60;background:#DC2626;color:#fff;border:none;padding:11px 16px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(220,38,38,.4)';
-  btnEncerrar.onclick=()=>{modalEncerrar.style.display='flex'};
   document.body.appendChild(btnEncerrar);
 
-  $('btnCancelarEncerrar').onclick=()=>{modalEncerrar.style.display='none'};
-  $('btnConfirmarEncerrar').onclick=async()=>{
-    const btn=$('btnConfirmarEncerrar');
-    btn.disabled=true;btn.textContent='⏳ Encerrando...';
+  btnEncerrar.onclick=async()=>{
+    btnEncerrar.disabled=true;btnEncerrar.textContent='⏳ Conferindo...';
+    let pendentes=[],horaFim=ata.horaFim||'';
     try{
-      await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({action:'encerrarAta',numAta:ata.numAta,fechada:'SIM'})});
+      const d=await postAcao({action:'listarPendentesAta',numAta:ata.numAta});
+      pendentes=d.pendentes||[];horaFim=d.horaFim||horaFim;
     }catch(e){}
-    localStorage.removeItem('scorfAtaPC');
-    location.reload();
+    btnEncerrar.disabled=false;btnEncerrar.textContent='🔒 Encerrar ata';
+
+    const lista=$('listaPendentes');lista.innerHTML='';
+    if(pendentes.length){
+      $('tituloEncerrar').textContent='⚠️ '+pendentes.length+' pessoa(s) sem saída';
+      $('textoEncerrar').textContent='Não finalizaram a saída desta reunião. Quer dar a saída em todos os selecionados, com a hora final '+horaFim+'?';
+      pendentes.forEach(p=>{
+        let item=document.createElement('label');
+        item.style.cssText='display:flex;gap:10px;align-items:center;background:#f4f8f5;border:1.5px solid var(--linha);border-radius:13px;padding:11px 12px;margin-bottom:8px;cursor:pointer';
+        let chk=document.createElement('input');
+        chk.type='checkbox';chk.checked=true;chk.value=p.mat;chk.className='chkPendente';
+        chk.style.cssText='width:20px;height:20px;flex:none';
+        let txt=document.createElement('span');
+        txt.innerHTML='<b style="color:#17352d;font-size:15px"></b><span style="display:block;font-size:12px;color:#61766a;margin-top:2px"></span>';
+        txt.querySelector('b').textContent=p.nome;
+        txt.querySelector('span').textContent='Mat: '+p.mat+' • Entrada '+p.entrada+(p.congregacao?' • '+p.congregacao:'');
+        item.appendChild(chk);item.appendChild(txt);lista.appendChild(item);
+      });
+      $('btnFecharPendentes').style.display='block';
+      $('btnConfirmarEncerrar').textContent='Encerrar sem dar saída';
+    }else{
+      $('tituloEncerrar').textContent='Encerrar a ata atual?';
+      $('textoEncerrar').textContent='Ninguém pendente de saída. Depois disso vai abrir a lista pra escolher outra reunião.';
+      $('btnFecharPendentes').style.display='none';
+      $('btnConfirmarEncerrar').textContent='Encerrar';
+    }
+    modalEncerrar.style.display='flex';
+  };
+
+  $('btnCancelarEncerrar').onclick=()=>{modalEncerrar.style.display='none'};
+  $('btnConfirmarEncerrar').onclick=()=>encerrarFinal($('btnConfirmarEncerrar'));
+  $('btnFecharPendentes').onclick=async()=>{
+    const mats=[...document.querySelectorAll('.chkPendente:checked')].map(c=>c.value);
+    if(!mats.length){$('status').textContent='⚠️ Nenhuma pessoa selecionada. Marca pelo menos uma ou clica em Encerrar sem dar saída.';return}
+    const btn=$('btnFecharPendentes');
+    btn.disabled=true;btn.textContent='⏳ Dando saída...';
+    try{await postAcao({action:'fecharPendentesAta',numAta:ata.numAta,mats})}catch(e){}
+    encerrarFinal(btn);
   };
 }
