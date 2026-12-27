@@ -6,7 +6,7 @@ const USAR_CODIGO=false;
 const EH_PC=window.matchMedia('(min-width:769px) and (pointer:fine)').matches;
 localStorage.removeItem('scorfFrequencia');
 
-fetch(URL_CADASTRO).then(r=>r.json()).then(d=>{cadastro=d}).catch(e=>{$('status').textContent='⚠️ Erro ao baixar cadastro: '+e.message});
+fetch(URL_CADASTRO).then(r=>r.json()).then(d=>{cadastro=d;if($('mat').value.length===5)buscarMatricula()}).catch(e=>{$('status').textContent='⚠️ Erro ao baixar cadastro: '+e.message});
 const semAcento=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let listaNome=document.createElement('div');
 listaNome.style.cssText='display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1.5px solid var(--linha);border-radius:15px;box-shadow:0 14px 30px rgba(23,53,45,.18);overflow:hidden;z-index:60;max-height:280px;overflow-y:auto';
@@ -65,8 +65,8 @@ function partesData(s){
 let modalBusca=document.createElement('div');
 modalBusca.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10005;align-items:center;justify-content:center;padding:20px';
 modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:center">🔎 Buscando ATA de reunião...</div>
-<div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um instante</div>
+<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:center">🔎 Buscando ATA de Reunião</div>
+<div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um Instante</div>
 <button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:18px;background:#2f7d67;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer;pointer-events:auto">OK</button>
 </div>`;
 document.body.appendChild(modalBusca);
@@ -108,12 +108,16 @@ Object.defineProperty($('status'),'innerHTML',{
 let todasAtas=[];
 let modalAta=document.createElement('div');
 modalAta.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10006;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto';
-modalAta.innerHTML=`<div style="background:#fff;border-radius:20px;padding:22px 18px;max-width:420px;width:100%;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div style="font-size:18px;font-weight:800;color:#17352d;text-align:center">📋 Qual é a sua reunião?</div>
-<div style="color:#61766a;font-size:14px;text-align:center;margin:6px 0 14px">Toque na reunião do seu departamento</div>
-<input id="buscaAta" type="text" placeholder="🔎 Buscar departamento..." style="width:100%;padding:12px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;margin-bottom:12px">
-<div id="listaAtas"></div>
-<button type="button" onclick="modalAta.style.display='none'" style="width:100%;margin-top:6px;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Fechar</button>
+modalAta.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;box-shadow:0 12px 30px rgba(23,53,45,.25);display:flex;flex-direction:column;max-height:calc(100dvh - 40px);box-sizing:border-box">
+<div style="border-radius:22px;padding:14px 16px;color:#27272a;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 38px rgba(39,39,42,.18);background:radial-gradient(340px 340px at 0% 110%,rgba(250,204,21,.55),rgba(253,224,71,.25) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7);margin-bottom:12px">
+  <div style="height:5px;border-radius:99px;background:linear-gradient(90deg,var(--roxo),var(--azul),var(--rosa));margin:0 18px 9px"></div>
+  <div style="text-align:center;font-size:11px;font-weight:900;letter-spacing:2.5px;color:var(--roxo)">📋 REUNIÕES DE HOJE</div>
+  <div style="text-align:center;font-size:20px;font-weight:900;line-height:1.15;color:var(--escuro);margin:7px 0 5px">Qual é a sua reunião?</div>
+  <div style="text-align:center;color:#71717a;font-size:14px;font-weight:600">Toque na reunião do seu departamento</div>
+</div>
+<input id="buscaAta" type="text" placeholder="🔎 Buscar departamento..." style="width:100%;padding:12px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;margin-bottom:12px;font-size:16px;color:#17352d;background:#fff">
+<div id="listaAtas" style="overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;padding-right:4px"></div>
+<button type="button" onclick="modalAta.style.display='none'" style="width:100%;margin-top:10px;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Fechar</button>
 </div>`;
 document.body.appendChild(modalAta);
 
@@ -144,8 +148,23 @@ $('status').textContent=`
     <div style="display:flex;justify-content:space-between;padding:10px 4px 4px"><span style="color:#71717a;font-weight:700">📋 Ata nº</span><b>${ata.numAta}</b></div>
   </div>
 </div>
-<div style="text-align:center;margin-top:10px;font-weight:900;color:var(--escuro)">Informe sua matrícula<br><span style="font-weight:600;color:#7a7596;font-size:14px">para registrar a frequência</span></div>`;
+<div style="text-align:center;margin-top:10px;font-weight:900;color:var(--escuro)">Informe sua matrícula<br><span style="font-weight:600;color:#7a7596;font-size:14px">para registrar a frequência</span></div>
+<input id="matModal" type="text" inputmode="numeric" maxlength="5" placeholder="00000" style="width:100%;margin-top:12px;padding:14px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;font-size:22px;font-weight:900;text-align:center;letter-spacing:4px;color:#17352d;background:#fff">`;
   if($('mat').value.length===5)buscarMatricula();
+  const matModal=document.getElementById('matModal');
+  if(matModal){
+    matModal.addEventListener('input',()=>{
+      matModal.value=matModal.value.replace(/\D/g,'').slice(0,5);
+      $('mat').value=matModal.value;
+      $('mat').dispatchEvent(new Event('input'));
+      if(matModal.value.length===5){
+        modalBusca.style.display='none';
+        completarMatricula();
+        if(!$('btnEntrada').disabled)$('btnEntrada').focus();
+      }
+    });
+    if(modalBusca.style.display==='flex')setTimeout(()=>matModal.focus(),100);
+  }
 }
 
 function mostrarCardsAta(lista){
@@ -163,7 +182,7 @@ function mostrarCardsAta(lista){
     const p=partesData(a.dataAta);
     let card=document.createElement('button');
     card.type='button';
-    card.style.cssText='display:block;width:100%;text-align:left;background:#f4f8f5;border:1.5px solid var(--linha);border-radius:15px;padding:14px;margin-bottom:10px;cursor:pointer';
+    card.style.cssText='display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:0 10px 24px rgba(39,39,42,.12);background:radial-gradient(260px 260px at 0% 110%,rgba(250,204,21,.45),rgba(253,224,71,.20) 45%,transparent 65%),linear-gradient(120deg,#e4e4e7,#f4f4f5,#d4d4d8,#f4f4f5,#e4e4e7)';
     card.innerHTML='<b style="color:#17352d;font-size:16px">'+(a.tipo||'Reunião')+'</b>'
       +'<span style="display:block;color:#61766a;font-size:14px;margin-top:4px">🕐 '+(a.horaIni||'')+' às '+(a.horaFim||'')+' • '+p.texto+'</span>'
       +'<span style="display:block;color:#61766a;font-size:14px;margin-top:2px">📍 '+(a.congregacao||'')+(a.respReuniao?' • Resp. '+a.respReuniao:'')+'</span>';
@@ -179,7 +198,7 @@ document.addEventListener('input',e=>{
 });
 
 async function carregarAta(dataAlvo){
-  $('status').textContent='Buscando ATA de reunião...';
+  $('status').textContent='Buscando ATA de Reunião';
   modalBusca.style.display='flex';
   try{
     const r=await fetch(URL_SCRIPT+'?action=listar');
@@ -222,7 +241,7 @@ function buscarMatricula(){
   $('status').classList.remove('piscando');
   const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
   const bf=document.getElementById('btnLiberarFim');if(bf)bf.style.display='none';
-  const achado=cadastro.find(p=>p.matricula===Number($('mat').value));
+  const achado=cadastro.find(p=>Number(p.matricula)===Number($('mat').value));
   $('nome').disabled=true;esconderListaNome();
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
