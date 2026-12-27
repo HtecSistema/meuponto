@@ -65,7 +65,7 @@ function partesData(s){
 let modalBusca=document.createElement('div');
 modalBusca.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10005;align-items:center;justify-content:center;padding:20px';
 modalBusca.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25)">
-<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:left">🔎 Buscando ata...</div>
+<div id="textoBusca" style="font-size:17px;font-weight:800;color:#17352d;line-height:1.5;white-space:pre-line;text-align:left">🔎 Buscando ATA de reunião...</div>
 <div id="subBusca" style="color:#61766a;font-size:14px;margin-top:8px">Aguarde um instante</div>
 <button type="button" id="btnOkBusca" style="display:none;width:100%;margin-top:18px;background:#2f7d67;color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer;pointer-events:auto">OK</button>
 </div>`;
@@ -179,7 +179,7 @@ document.addEventListener('input',e=>{
 });
 
 async function carregarAta(dataAlvo){
-  $('status').textContent='Buscando ata...';
+  $('status').textContent='Buscando ATA de reunião...';
   modalBusca.style.display='flex';
   try{
     const r=await fetch(URL_SCRIPT+'?action=listar');
