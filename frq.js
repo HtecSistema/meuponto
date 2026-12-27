@@ -115,7 +115,7 @@ modalAta.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 
   <div style="text-align:center;font-size:20px;font-weight:900;line-height:1.15;color:var(--escuro);margin:7px 0 5px">Qual é a sua reunião?</div>
   <div style="text-align:center;color:#71717a;font-size:14px;font-weight:600">Toque na reunião do seu departamento</div>
 </div>
-<input id="buscaAta" type="text" placeholder="🔎 Buscar departamento..." style="width:100%;padding:12px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;margin-bottom:12px;font-size:16px;color:#17352d;background:#fff">
+<input id="buscaAta" type="text" placeholder="🔎 Digite nº da ata, reunião, local, data..." style="width:100%;padding:12px;box-sizing:border-box;border:1.5px solid var(--linha);border-radius:13px;margin-bottom:12px;font-size:16px;color:#17352d;background:#fff">
 <div id="listaAtas" style="overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;padding-right:4px"></div>
 <button type="button" onclick="modalAta.style.display='none'" style="width:100%;margin-top:10px;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Fechar</button>
 </div>`;
@@ -194,7 +194,7 @@ function mostrarCardsAta(lista){
 document.addEventListener('input',e=>{
   if(e.target.id!=='buscaAta')return;
   const q=semAcento(e.target.value.trim());
-  mostrarCardsAta(todasAtas.filter(a=>semAcento((a.tipo||'')+' '+(a.congregacao||'')+' '+(a.respReuniao||'')).includes(q)));
+  mostrarCardsAta(todasAtas.filter(a=>semAcento(Object.values(a).join(' ')).includes(q)));
 });
 
 async function carregarAta(dataAlvo){
@@ -242,9 +242,10 @@ function buscarMatricula(){
   const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
   const bf=document.getElementById('btnLiberarFim');if(bf)bf.style.display='none';
   const achado=cadastro.find(p=>Number(p.matricula)===Number($('mat').value));
-  $('nome').disabled=true;esconderListaNome();
+  esconderListaNome();
   pessoa=achado?{nome:achado.nome,congregacao:achado.congregacao,telefone:achado.telefone||'',funcaoEclesiastica:achado.funcaoEclesiastica||achado.funcao||'',funcaoCongregacao:achado.funcaoCongregacao||''}:null;
   $('nome').value=pessoa?pessoa.nome:'';
+  $('nome').disabled=!!pessoa;
   $('congregacao').value=pessoa?pessoa.congregacao:'';
   $('telefone').textContent=pessoa?pessoa.telefone:'';
   $('funcaoEclesiastica').textContent=pessoa?pessoa.funcaoEclesiastica:'';
@@ -255,19 +256,20 @@ function buscarMatricula(){
     $('btnSaida').disabled=true;$('codigo').disabled=!USAR_CODIGO;
   }
   $('btnZap').disabled=!(pessoa&&pessoa.telefone);
-  if(pessoa&&!pessoa.telefone)$('status').textContent='⚠️ '+pessoa.nome+' sem telefone no cadastro';
-   else if($('mat').value.length===5){
-    $('status').textContent='⚠️ Matrícula '+$('mat').value+' não encontrada. Pesquise pelo nome abaixo.';
-    $('nome').disabled=false;$('nome').value='';$('nome').focus();
+  if(!pessoa){
+    if($('mat').value.length===5){
+      $('status').textContent=cadastro.length?'⚠️ Matrícula '+$('mat').value+' não encontrada. Pesquise pelo nome abaixo.':'⏳ Aguarde, baixando o cadastro...';
+      $('nome').disabled=false;$('nome').focus();
+    }
+    return;
   }
-
-  if(pessoa&&!USAR_CODIGO){
+  if(!USAR_CODIGO){
     $('btnZap').disabled=true;
     $('codigo').disabled=true;
     $('btnEntrada').disabled=false;
     $('horaEntrada').textContent='toque para registrar';
   }
-  if(pessoa)verificarFrequencia();
+  verificarFrequencia();
 }
 
 function completarMatricula(){
@@ -320,6 +322,18 @@ $('codigo').addEventListener('input',()=>{
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('mostra');setTimeout(()=>$('toast').classList.remove('mostra'),3200)}
 const hora=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 
+function mostrarFreq(ok){
+  const el=document.getElementById('freqStatus');
+  if(!el)return;
+  el.textContent=ok?'✅ Frequencia registrada com sucesso':'⚠️ Frequencia nao foi registrada';
+  el.className=ok?'ok':'erro';
+}
+
+function limparFreq(){
+  const el=document.getElementById('freqStatus');
+  if(el){el.textContent='';el.className=''}
+}
+
 function pendentes(){try{return JSON.parse(localStorage.getItem('scorfPendentes')||'[]')}catch(e){return[]}}
 function guardarPendentes(f){localStorage.setItem('scorfPendentes',JSON.stringify(f))}
 
@@ -329,18 +343,40 @@ async function enviarFrequencia(dados){
   if(!d.ok)throw new Error(d.erro||'erro na planilha');
 }
 
+function limparPessoa(){
+  pessoa=null;aberto=null;matAtual='';codigoGerado='';
+  $('mat').value='';$('mat').disabled=false;
+  $('nome').value='';$('nome').disabled=true;
+  $('telefone').textContent='';
+  $('congregacao').value='';
+  $('funcaoEclesiastica').textContent='';
+  $('funcaoCongregacao').textContent='';
+  $('justificativa').value='';$('obs').value='';
+  $('tempo').value='--:--';$('codigo').value='';
+  $('btnEntrada').disabled=true;$('horaEntrada').textContent='';
+  $('btnSaida').disabled=true;$('horaSaida').textContent='';
+  $('btnZap').disabled=true;
+  const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
+  limparFreq();
+  $('mat').focus();
+}
+
 async function salvarNaPlanilha(){
   if(!aberto)return;
   const dados={action:'registrarFrequencia',...aberto,justificativa:$('justificativa').value,obs:$('obs').value};
   try{
     await enviarFrequencia(dados);
-    toast('✅ Salvo na planilha');
+    mostrarFreq(true);
+    toast('✅ Salvo em dados');
+    if(EH_PC)setTimeout(limparPessoa,1200);
   }catch(e){
     const f=pendentes().filter(p=>!(p.numAta===dados.numAta&&p.mat===dados.mat));
     f.push(dados);guardarPendentes(f);
+    mostrarFreq(false);
     toast('📴 Sem internet. Vai sincronizar depois');
   }
 }
+
 
 async function sincronizarPendentes(){
   let f=pendentes();
@@ -362,8 +398,9 @@ async function verificarFrequencia(){
     const r=await fetch(URL_SCRIPT+'?action=frequencia&numAta='+encodeURIComponent(ata.numAta)+'&mat='+mat);
     const reg=await r.json();
     if(mat!==$('mat').value)return;
-    if(!reg){$('justificativa').value='';$('obs').value='';$('tempo').value='';return}
+    if(!reg){$('justificativa').value='';$('obs').value='';$('tempo').value='';mostrarFreq(false);return}
     if(reg.saida){
+    mostrarFreq(true);
       $('btnEntrada').disabled=true;$('btnSaida').disabled=true;$('btnZap').disabled=true;
       $('horaEntrada').textContent='registrada às '+reg.entrada;
       $('horaSaida').textContent='registrada às '+reg.saida;
@@ -381,6 +418,7 @@ async function verificarFrequencia(){
       return;
     }
     if(reg.entrada){
+    mostrarFreq(true);
       $('justificativa').value='';$('obs').value='';$('tempo').value='';
       const [h,m]=reg.entrada.split(':').map(Number);
       const d=new Date();d.setHours(h,m,0,0);
@@ -449,7 +487,6 @@ return;
     registros.unshift(aberto);
     $('horaEntrada').textContent='registrada às '+hora(d);$('horaSaida').textContent='toque ao sair';
     $('btnEntrada').disabled=true;$('btnSaida').disabled=false;$('mat').disabled=true;$('btnZap').disabled=true;$('codigo').disabled=true;
-    $('status').textContent='✅ '+pessoa.nome+' presente desde '+hora(d);
     toast('✅ Entrada registrada!');
     salvarNaPlanilha();
   }else{
@@ -468,9 +505,9 @@ return;
 
 let btnAlterar=document.createElement('button');
 btnAlterar.type='button';btnAlterar.id='btnAlterar';
-btnAlterar.textContent='🔓 Alterar frequência (aval do adm)';
-btnAlterar.style.cssText='display:none;width:100%;margin-top:10px;background:#DC2626;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:800;cursor:pointer';
-$('btnSaida').after(btnAlterar);
+btnAlterar.textContent='🔓 Alterar';
+btnAlterar.style.cssText='display:none;flex:.9;width:auto;margin:0;background:linear-gradient(135deg,#f97316,#ea580c);padding:10px 4px';
+$('btnEncerrar').before(btnAlterar);
 
 let modalAdm=document.createElement('div');
 modalAdm.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10002;align-items:center;justify-content:center;padding:20px';
@@ -553,7 +590,7 @@ let btnLiberarFim=document.createElement('button');
 btnLiberarFim.type='button';btnLiberarFim.id='btnLiberarFim';
 btnLiberarFim.textContent='🔓 Liberar registro (adm)';
 btnLiberarFim.style.cssText='display:none;width:100%;margin-top:10px;background:#DC2626;color:#fff;border:none;padding:14px;border-radius:10px;font-weight:800;cursor:pointer';
-btnAlterar.after(btnLiberarFim);
+document.querySelector('.card.fixa').appendChild(btnLiberarFim);
 
 let modalFim=modalAdm.cloneNode(true);
 modalFim.querySelector('input').id='senhaAdmFim';
@@ -620,7 +657,8 @@ $('btnOkAviso').onclick=async()=>{
   window.open('https://wa.me/5591986032155?text='+encodeURIComponent(msgAviso),'_blank');
 };
 
-if(EH_PC){
+
+if(true){
   let modalEncerrar=document.createElement('div');
   modalEncerrar.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10007;align-items:center;justify-content:center;padding:20px';
   modalEncerrar.innerHTML=`<div style="background:#fff;border-radius:20px;padding:16px 14px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(23,53,45,.25);max-height:90vh;overflow-y:auto">
@@ -631,6 +669,13 @@ if(EH_PC){
     <div id="textoEncerrar" style="font-size:14px;color:#71717a;font-weight:600">Depois disso vai abrir a lista pra escolher outra reunião.</div>
   </div>
   <div id="listaPendentes" style="text-align:left;margin-top:12px"></div>
+  <div id="erroEncerrar" style="display:none;margin-top:12px;background:#FEF2F2;border:1.5px solid #DC2626;color:#DC2626;font-weight:800;font-size:14px;border-radius:13px;padding:12px;line-height:1.5"></div>
+  <div id="barraWrap" style="display:none;margin-top:12px;text-align:left">
+    <div id="barraTexto" style="font-size:13px;font-weight:800;color:#17352d;margin-bottom:6px">Salvando... 0%</div>
+    <div style="background:#E5E7EB;border-radius:99px;height:14px;overflow:hidden">
+      <div id="barra" style="background:linear-gradient(90deg,var(--roxo),var(--rosa));height:100%;width:0%;border-radius:99px;transition:width .4s"></div>
+    </div>
+  </div>
   <button type="button" id="btnFecharPendentes" style="display:none;width:100%;margin-top:12px;background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Dar saída nos selecionados e encerrar</button>
   <div style="display:flex;gap:10px;margin-top:10px">
     <button type="button" id="btnCancelarEncerrar" style="flex:1;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Cancelar</button>
@@ -642,32 +687,112 @@ if(EH_PC){
     const r=await fetch(URL_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados)});
     return r.json();
   }
-  async function encerrarFinal(btn){
-    btn.disabled=true;btn.textContent='⏳ Encerrando...';
-    try{await postAcao({action:'encerrarAta',numAta:ata.numAta,fechada:'FECHADA'})}catch(e){}
-    localStorage.removeItem('scorfAtaPC');
-    location.reload();
+
+  function mostrarErroEncerrar(msg){
+    const el=$('erroEncerrar');
+    el.textContent='⚠️ '+msg;
+    el.style.display='block';
+  }
+  function limparErroEncerrar(){
+    const el=$('erroEncerrar');
+    el.textContent='';el.style.display='none';
   }
 
-  let btnEncerrar=document.createElement('button');
-  btnEncerrar.type='button';
-  btnEncerrar.textContent='🔒 Encerrar ata';
-  btnEncerrar.style.cssText='position:fixed;top:12px;right:12px;z-index:60;background:#DC2626;color:#fff;border:none;padding:11px 16px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(220,38,38,.4)';
-  document.body.appendChild(btnEncerrar);
+  function mostrarProgresso(pct,texto){
+    $('barraWrap').style.display='block';
+    $('barra').style.width=pct+'%';
+    $('barraTexto').textContent=(texto||'Salvando...')+' '+pct+'%';
+  }
+  function esconderProgresso(){
+    $('barraWrap').style.display='none';
+    $('barra').style.width='0%';
+  }
+
+  function detalheAta(){
+    return '<span style="display:block;text-align:left;background:#fff;border:1px solid rgba(39,39,42,.10);border-radius:13px;padding:11px 12px;margin:10px 0;line-height:1.7">'
+      +'📋 <b>Ata nº:</b> '+(ata.numAta||'')+'<br>'
+      +'📌 <b>Reunião:</b> '+(ata.tipo||'')+'<br>'
+      +'📍 <b>Local:</b> '+(ata.congregacao||ata.endCong||'não informado')+'<br>'
+      +'📅 <b>Data:</b> '+(ata.dataAta||$('data').value||'')
+      +'</span>';
+  }
+
+  async function encerrarFinal(btn){
+    limparErroEncerrar();
+    btn.disabled=true;btn.textContent='⏳ Encerrando...';
+    try{
+      const d=await postAcao({action:'encerrarAta',numAta:ata.numAta});
+      if(!d.ok)throw new Error(d.erro||'o script não confirmou o encerramento');
+    }catch(e){
+      esconderProgresso();
+      btn.disabled=false;btn.textContent='Encerrar';
+      mostrarErroEncerrar('Não encerrou a ata. Problema: '+e.message);
+      return;
+    }
+    mostrarProgresso(100,'Ata finalizada!');
+    localStorage.removeItem('scorfAtaPC');
+    setTimeout(()=>location.reload(),700);
+  }
+
+  let btnEncerrar=$('btnEncerrar');
 
   btnEncerrar.onclick=async()=>{
+    limparErroEncerrar();
+    if(!ata.numAta){
+      btnEncerrar.disabled=true;btnEncerrar.textContent='⏳ Buscando...';
+      let abertas=[];
+      try{
+        const r=await fetch(URL_SCRIPT+'?action=listar');
+        const lista=await r.json();
+        abertas=(Array.isArray(lista)?lista:[]).filter(a=>a&&String(a.numAta||'').trim()!==''&&String(a.fechada||'').toUpperCase()!=='FECHADA').reverse();
+      }catch(e){
+        mostrarErroEncerrar('Não consegui buscar as atas abertas. Problema: '+e.message);
+      }
+      btnEncerrar.disabled=false;btnEncerrar.innerHTML='🔒 Encerrar<small>ata</small>';
+      $('tituloEncerrar').textContent='⚠️ Informe a ata correta pra encerramento';
+      $('textoEncerrar').textContent=abertas.length?'Nenhuma ata na tela. Escolhe uma das '+abertas.length+' ata(s) aberta(s):':'Nenhuma ata aberta encontrada.';
+      const lista=$('listaPendentes');lista.innerHTML='';
+      abertas.forEach(a=>{
+        let card=document.createElement('button');
+        card.type='button';
+        card.style.cssText='display:block;width:100%;text-align:left;background:#f4f8f5;border:1.5px solid var(--linha);border-radius:13px;padding:11px 12px;margin-bottom:8px;cursor:pointer';
+        card.innerHTML='<b style="color:#17352d;font-size:15px">Ata nº '+(a.numAta||'')+' • '+(a.tipo||'Reunião')+'</b>'
+          +'<span style="display:block;font-size:13px;color:#61766a;margin-top:3px">📅 '+(a.dataAta||'')+' • 🕐 '+(a.horaIni||'')+' às '+(a.horaFim||'')+'</span>'
+          +'<span style="display:block;font-size:13px;color:#61766a;margin-top:2px">📍 '+(a.congregacao||a.endCong||'sem local')+'</span>';
+        card.onclick=()=>{
+          ata=a;
+          $('numAta').value=a.numAta;
+          $('data').value=partesData(a.dataAta).texto;
+          $('tipo').value=a.tipo||'';
+          $('inicio').value=a.horaIni||'';
+          if(document.getElementById('horaFim'))$('horaFim').value=a.horaFim||'';
+          modalEncerrar.style.display='none';
+          btnEncerrar.click();
+        };
+        lista.appendChild(card);
+      });
+      $('btnFecharPendentes').style.display='none';
+      $('btnConfirmarEncerrar').style.display='none';
+      modalEncerrar.style.display='flex';
+      return;
+    }
     btnEncerrar.disabled=true;btnEncerrar.textContent='⏳ Conferindo...';
-    let pendentes=[],horaFim=ata.horaFim||'';
+    let pendentes=[],horaFim=ata.horaFim||'',totalFreq=0;
+    esconderProgresso();
     try{
       const d=await postAcao({action:'listarPendentesAta',numAta:ata.numAta});
-      pendentes=d.pendentes||[];horaFim=d.horaFim||horaFim;
-    }catch(e){}
-    btnEncerrar.disabled=false;btnEncerrar.textContent='🔒 Encerrar ata';
+      if(!d.ok)throw new Error(d.erro||'o script não confirmou');
+      pendentes=d.pendentes||[];horaFim=d.horaFim||horaFim;totalFreq=d.total||0;
+    }catch(e){
+      mostrarErroEncerrar('Não consegui conferir quem tá pendente. Problema: '+e.message);
+    }
+    btnEncerrar.disabled=false;btnEncerrar.innerHTML='🔒 Encerrar<small>ata</small>';
 
     const lista=$('listaPendentes');lista.innerHTML='';
     if(pendentes.length){
       $('tituloEncerrar').textContent='⚠️ '+pendentes.length+' pessoa(s) sem saída';
-      $('textoEncerrar').textContent='Não finalizaram a saída desta reunião. Quer dar a saída em todos os selecionados, com a hora final '+horaFim+'?';
+      $('textoEncerrar').innerHTML='Os participantes abaixo ainda não registraram a saída.'+detalheAta()+'Deseja finalizar esta ata? Será registrada a saída de todos às <b>'+horaFim+'</b> e a ata será encerrada em seguida.';
+      $('btnFecharPendentes').textContent='Sim, dar saída e finalizar a ata';
       pendentes.forEach(p=>{
         let item=document.createElement('label');
         item.style.cssText='display:flex;gap:10px;align-items:center;background:#f4f8f5;border:1.5px solid var(--linha);border-radius:13px;padding:11px 12px;margin-bottom:8px;cursor:pointer';
@@ -681,12 +806,19 @@ if(EH_PC){
         item.appendChild(chk);item.appendChild(txt);lista.appendChild(item);
       });
       $('btnFecharPendentes').style.display='block';
-      $('btnConfirmarEncerrar').textContent='Encerrar sem dar saída';
+      $('btnConfirmarEncerrar').style.display='none';
+    }else if(totalFreq===0){
+      $('tituloEncerrar').textContent='⚠️ Sem registro de frequência';
+      $('textoEncerrar').innerHTML='Não foi localizado nenhum registro de frequência vinculado à ata abaixo.'+detalheAta()+'Deseja realmente encerrar esta ata?';
+      $('btnFecharPendentes').style.display='none';
+      $('btnConfirmarEncerrar').style.display='block';
+      $('btnConfirmarEncerrar').textContent='Sim, fechar mesmo assim';
     }else{
       $('tituloEncerrar').textContent='Encerrar a ata atual?';
-      $('textoEncerrar').textContent='Ninguém pendente de saída. Depois disso vai abrir a lista pra escolher outra reunião.';
+      $('textoEncerrar').innerHTML='Foram localizados <b>'+totalFreq+' registro(s)</b> de frequência e nenhum participante pendente de saída.'+detalheAta()+'Deseja finalizar esta ata?';
       $('btnFecharPendentes').style.display='none';
-      $('btnConfirmarEncerrar').textContent='Encerrar';
+      $('btnConfirmarEncerrar').style.display='block';
+      $('btnConfirmarEncerrar').textContent='Sim, finalizar a ata';
     }
     modalEncerrar.style.display='flex';
   };
@@ -694,11 +826,50 @@ if(EH_PC){
   $('btnCancelarEncerrar').onclick=()=>{modalEncerrar.style.display='none'};
   $('btnConfirmarEncerrar').onclick=()=>encerrarFinal($('btnConfirmarEncerrar'));
   $('btnFecharPendentes').onclick=async()=>{
-    const mats=[...document.querySelectorAll('.chkPendente:checked')].map(c=>c.value);
-    if(!mats.length){$('status').textContent='⚠️ Nenhuma pessoa selecionada. Marca pelo menos uma ou clica em Encerrar sem dar saída.';return}
+    limparErroEncerrar();
+    const todos=[...document.querySelectorAll('.chkPendente')];
+    const mats=todos.filter(c=>c.checked).map(c=>c.value);
+    if(mats.length<todos.length){
+      mostrarErroEncerrar('A ata só fecha sem ninguém pendente. Marca todos os '+todos.length+', faltam '+(todos.length-mats.length)+'.');
+      return;
+    }
     const btn=$('btnFecharPendentes');
-    btn.disabled=true;btn.textContent='⏳ Dando saída...';
-    try{await postAcao({action:'fecharPendentesAta',numAta:ata.numAta,mats})}catch(e){}
+    btn.disabled=true;btn.textContent='⏳ Salvando...';
+    mostrarProgresso(10,'Conferindo pendentes...');
+    try{
+      mostrarProgresso(40,'Gravando saída em K e L...');
+      const d=await postAcao({action:'fecharPendentesAta',numAta:ata.numAta,mats});
+      if(!d.ok)throw new Error(d.erro||'o script não confirmou');
+      if(d.fechados<mats.length)throw new Error('gravou a saída de só '+d.fechados+' de '+mats.length+'. Confere as colunas K e L na planilha.');
+      mostrarProgresso(75,'Saída gravada. Fechando a ata...');
+    }catch(e){
+      esconderProgresso();
+      btn.disabled=false;btn.textContent='Sim, dar saída e finalizar a ata';
+      mostrarErroEncerrar('Não gravou a saída em K e L. Problema: '+e.message);
+      return;
+    }
     encerrarFinal(btn);
   };
+}
+
+function limparTela(){
+  pessoa=null;aberto=null;matAtual='';codigoGerado='';ata={};
+  const limpa=id=>{const el=document.getElementById(id);if(el){if('value' in el)el.value='';else el.textContent=''}};
+  ['numAta','data','mes','ano','mesTexto','anoTexto','tipo','inicio','horaFim','usuario',
+   'mat','nome','telefone','congregacao','local','localReuniao','endCong',
+   'funcaoEclesiastica','funcaoCongregacao','justificativa','obs','codigo'].forEach(limpa);
+  $('tempo').value='--:--';
+  $('mat').disabled=false;
+  $('nome').disabled=true;
+  $('btnEntrada').disabled=true;$('horaEntrada').textContent='';
+  $('btnSaida').disabled=true;$('horaSaida').textContent='';
+  $('btnZap').disabled=true;
+  $('codigo').disabled=true;
+  const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
+  const bf=document.getElementById('btnLiberarFim');if(bf)bf.style.display='none';
+  limparFreq();
+  localStorage.removeItem('scorfAtaPC');
+  toast('🧹 Tela limpa');
+  carregarAta();
+  $('mat').focus();
 }
