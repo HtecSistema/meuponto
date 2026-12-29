@@ -989,3 +989,49 @@ function limparTela(){
   carregarAta();
   $('mat').focus();
 }
+
+/* LIMPAR: PERGUNTA O QUE FAZER */
+let modalLimpar=document.createElement('div');
+modalLimpar.style.cssText='display:none;position:fixed;inset:0;background:rgba(15,42,74,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:10009;align-items:center;justify-content:center;padding:20px';
+modalLimpar.innerHTML=`<div style="background:#fff;border-radius:24px;padding:22px 18px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(15,42,74,.35)">
+  <div style="background:linear-gradient(150deg,#eef3f9,#f7fafc);border-radius:18px;padding:22px 14px 18px">
+    <div style="width:44px;height:3px;border-radius:99px;background:#b9cadd;margin:0 auto 14px"></div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:3px;color:#5b6b7f">🧹 LIMPAR</div>
+    <div style="font-size:18px;font-weight:900;color:#0f2a4a;margin-top:8px">O que você quer fazer?</div>
+  </div>
+  <button type="button" id="btnLimparForm" style="width:100%;height:52px;margin-top:16px;border:1px solid #b9cadd;border-radius:14px;background:linear-gradient(150deg,#f4f7fb,#d7e3f1);color:#0f2a4a;font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #a9bfd8">Limpar o formulário</button>
+  <button type="button" id="btnBuscarAta" style="width:100%;height:52px;margin-top:12px;border:1px solid #0a3a8a;border-radius:14px;background:linear-gradient(90deg,#0a3a8a,#1555d6);color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #06265c">Buscar nova ata</button>
+  <button type="button" id="btnCancelarLimpar" style="width:100%;height:46px;margin-top:12px;border:none;border-radius:14px;background:#eef3f9;color:#5b6b7f;font:inherit;font-size:14px;font-weight:800;cursor:pointer">Cancelar</button>
+</div>`;
+document.body.appendChild(modalLimpar);
+
+function limparFormulario(){
+  pessoa=null;aberto=null;matAtual='';codigoGerado='';
+  $('mat').value='';$('mat').disabled=false;
+  $('nome').value='';$('nome').disabled=true;
+  $('justificativa').value='';$('obs').value='';$('codigo').value='';
+  $('telefone').textContent='';
+  $('congUsuario').textContent='';
+  $('funcaoEclesiastica').textContent='';
+  $('funcaoCongregacao').textContent='';
+  $('btnEntrada').disabled=true;$('horaEntrada').textContent='';
+  $('btnSaida').disabled=true;$('horaSaida').textContent='';
+  $('btnZap').disabled=true;
+  const b=document.getElementById('btnAlterar');if(b)b.style.display='none';
+  limparFreq();
+  toast('🧹 Formulário limpo');
+  $('mat').focus();
+}
+
+$('btnLimpar').onclick=()=>{
+  modalLimpar.style.display='flex';
+};
+$('btnCancelarLimpar').onclick=()=>modalLimpar.style.display='none';
+$('btnLimparForm').onclick=()=>{
+  modalLimpar.style.display='none';
+  limparFormulario();
+};
+$('btnBuscarAta').onclick=()=>{
+  modalLimpar.style.display='none';
+  carregarAta();
+};
