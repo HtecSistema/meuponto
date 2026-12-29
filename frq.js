@@ -765,6 +765,9 @@ if(true){
       <div id="barra" style="background:linear-gradient(90deg,var(--roxo),var(--rosa));height:100%;width:0%;border-radius:99px;transition:width .4s"></div>
     </div>
   </div>
+  <div id="senhaEncerrarWrap" style="display:none;margin-top:12px">
+    <input type="password" id="senhaEncerrar" placeholder="🔒 Senha do adm pra fechar mesmo assim" autocomplete="off" style="text-align:center;width:100%;padding:14px;box-sizing:border-box;border:2.5px solid var(--roxo);border-radius:13px;font-size:16px;font-weight:700;color:#17352d;background:#faf5ff;box-shadow:0 0 0 4px rgba(124,58,237,.15)">
+  </div>
   <button type="button" id="btnFecharPendentes" style="display:none;width:100%;margin-top:12px;background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Dar saída nos selecionados e encerrar</button>
   <div style="display:flex;gap:10px;margin-top:10px">
     <button type="button" id="btnCancelarEncerrar" style="flex:1;background:#E5E7EB;color:#17352d;border:none;padding:13px;border-radius:13px;font-weight:800;cursor:pointer">Cancelar</button>
@@ -827,6 +830,8 @@ if(true){
 
   btnEncerrar.onclick=async()=>{
     limparErroEncerrar();
+    $('senhaEncerrarWrap').style.display='none';
+    $('senhaEncerrar').value='';
     if(!ata.numAta){
       btnEncerrar.disabled=true;btnEncerrar.textContent='⏳ Buscando...';
       let abertas=[];
@@ -898,10 +903,12 @@ if(true){
       $('btnConfirmarEncerrar').style.display='none';
     }else if(totalFreq===0){
       $('tituloEncerrar').textContent='⚠️ Sem registro de frequência';
-      $('textoEncerrar').innerHTML='Não foi localizado nenhum registro de frequência vinculado à ata abaixo.'+detalheAta()+'Deseja realmente encerrar esta ata?';
+      $('textoEncerrar').innerHTML='Não foi localizado nenhum registro de frequência vinculado à ata abaixo.'+detalheAta()+'Deseja realmente encerrar esta ata? Digite a senha do adm pra confirmar.';
       $('btnFecharPendentes').style.display='none';
       $('btnConfirmarEncerrar').style.display='block';
       $('btnConfirmarEncerrar').textContent='Sim, fechar mesmo assim';
+      $('senhaEncerrarWrap').style.display='block';
+      setTimeout(()=>$('senhaEncerrar').focus(),100);
     }else{
       $('tituloEncerrar').textContent='Encerrar a ata atual?';
       $('textoEncerrar').innerHTML='Foram localizados <b>'+totalFreq+' registro(s)</b> de frequência e nenhum participante pendente de saída.'+detalheAta()+'Deseja finalizar esta ata?';
@@ -913,7 +920,27 @@ if(true){
   };
 
   $('btnCancelarEncerrar').onclick=()=>{modalEncerrar.style.display='none'};
-  $('btnConfirmarEncerrar').onclick=()=>encerrarFinal($('btnConfirmarEncerrar'));
+  $('senhaEncerrar').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnConfirmarEncerrar').click()});
+  $('btnConfirmarEncerrar').onclick=async()=>{
+    limparErroEncerrar();
+    const btn=$('btnConfirmarEncerrar');
+    if($('senhaEncerrarWrap').style.display!=='none'){
+      const senha=$('senhaEncerrar').value.trim();
+      if(!senha){mostrarErroEncerrar('Digite a senha do adm pra fechar mesmo assim.');$('senhaEncerrar').focus();return}
+      btn.disabled=true;btn.textContent='⏳ Conferindo senha...';
+      try{
+        const d=await postAcao({action:'validarSenhaAdm',senha});
+        if(!d.ok)throw new Error('Senha do adm incorreta');
+      }catch(e){
+        btn.disabled=false;btn.textContent='Sim, fechar mesmo assim';
+        $('senhaEncerrar').value='';$('senhaEncerrar').focus();
+        mostrarErroEncerrar(e.message+'. A ata não foi fechada.');
+        return;
+      }
+      btn.disabled=false;btn.textContent='Sim, fechar mesmo assim';
+    }
+    encerrarFinal(btn);
+  };
   $('btnFecharPendentes').onclick=async()=>{
     limparErroEncerrar();
     const todos=[...document.querySelectorAll('.chkPendente')];
